@@ -74,7 +74,8 @@ export function layout(age: number, style: CandleStyle): Layout {
   const candles: CandleSpot[] = [];
   per.forEach((count, k) => {
     const r = radii[k];
-    const offset = k * 0.37 + Math.PI / 2;
+    // Half a step off the front, so no candle stands dead centre on the name.
+    const offset = k * 0.37 + Math.PI / 2 + Math.PI / count;
     for (let i = 0; i < count; i++) {
       const a = offset + (i / count) * Math.PI * 2 + (rnd() - 0.5) * 0.05;
       candles.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, height: YEAR_HEIGHT * (0.94 + rnd() * 0.1), digit: -1 });

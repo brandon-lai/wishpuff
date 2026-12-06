@@ -13,6 +13,7 @@ import { CandleSim, layout } from './sim.ts';
 import { HoldWind } from './hold.ts';
 import { Sounds } from '../audio/player.ts';
 import { track } from '../track.ts';
+import { keepFocus, panelSpeech } from '../panels.ts';
 
 type State = 'start' | 'asking' | 'listening' | 'blow' | 'hold' | 'inapp' | 'done' | 'broken';
 
@@ -65,18 +66,54 @@ const debug: Debug = {
 (window as unknown as { __cake: Debug }).__cake = debug;
 const log = (type: string, detail?: unknown) => debug.events.push({ t: performance.now(), type, detail });
 
+// Panels whose words are already spoken some other way: the first screen is
+// the page itself, and the ending has its own announcement.
+const QUIET_PANELS = new Set<string>(['start', 'done', 'broken']);
+let firstShow = true;
+
 function show(next: State): void {
   state = next;
   debug.state = next;
   body.dataset.state = next;
-  for (const p of document.querySelectorAll<HTMLElement>('[data-panel]')) p.hidden = p.dataset.panel !== next;
+  let panel: HTMLElement | null = null;
+  for (const p of document.querySelectorAll<HTMLElement>('[data-panel]')) {
+    p.hidden = p.dataset.panel !== next;
+    if (!p.hidden) panel = p;
+  }
+  if (panel) {
+    if (!firstShow && !QUIET_PANELS.has(next)) announce(panelSpeech(panel), true);
+    if (!firstShow) keepFocus(panel);
+  }
+  firstShow = false;
   log('state', next);
 }
 
-function announce(text: string): void {
+/** Show or hide a line inside the current panel, and say it when it appears. */
+const revealed = new Set<string>();
+function reveal(id: string, on: boolean): void {
+  const el = $(id);
+  // Each line is spoken once a page: a noise floor hovering at the
+  // threshold would otherwise repeat it.
+  if (on && el.hidden && !revealed.has(id)) {
+    revealed.add(id);
+    announce((el.textContent ?? '').replace(/\s+/g, ' ').trim());
+  }
+  el.hidden = !on;
+}
+
+let pending = '';
+let pendingTimer = 0;
+function announce(text: string, supersede = false): void {
+  // Two lines in the same moment are joined, so the second doesn't replace
+  // the first before it's read; a new panel supersedes whatever was pending.
+  pending = pending && !supersede ? `${pending} ${text}` : text;
   live.textContent = '';
+  clearTimeout(pendingTimer);
   // A fresh text node after a tick, so repeated messages are re-read.
-  setTimeout(() => (live.textContent = text), 30);
+  pendingTimer = window.setTimeout(() => {
+    live.textContent = pending;
+    pending = '';
+  }, 30);
 }
 
 // --- The cake -----------------------------------------------------------
@@ -92,7 +129,13 @@ if (!decoded.ok) {
 const cake: Cake = decoded.cake;
 document.title = `A birthday cake for ${cake.name} · Wishpuff`;
 $('title').textContent = `A birthday cake for ${cake.name}`;
-$('wish').textContent = `Happy birthday, ${cake.name}`;
+{
+  // "Happy birthday," stays on one line, so a wrap puts the name on its own.
+  const lead = document.createElement('span');
+  lead.className = 'nowrap';
+  lead.textContent = 'Happy birthday,';
+  $('wish').replaceChildren(lead, ` ${cake.name}`);
+}
 $('wish').dir = 'auto';
 if (cake.note) {
   const n = $('note');
@@ -276,8 +319,8 @@ async function begin(): Promise<void> {
         log('onset');
         $('stuck').hidden = true;
       }
-      $('closer').hidden = !f.tooLoud || sawBreath;
-      if (state === 'blow' && !sawBreath && performance.now() - listeningSince > NO_BREATH_HINT_MS) $('stuck').hidden = false;
+      reveal('closer', f.tooLoud && !sawBreath);
+      if (state === 'blow' && !sawBreath && performance.now() - listeningSince > NO_BREATH_HINT_MS) reveal('stuck', true);
     },
   });
   if (typeof result === 'string') {
@@ -310,8 +353,12 @@ function toBlow(): void {
   sounds?.startRoom();
 }
 
+// Outside iOS a refusal sticks: the browser won't ask again until the site's
+// setting changes, so say where it is before offering to try again.
+const MIC_SETTINGS = 'To blow for real, allow the microphone in this site’s settings, then tap Try the mic again.';
+
 const HOLD_COPY: Record<string, [string, string]> = {
-  denied: ['No mic? Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
+  denied: ['The mic is off. Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
   blocked: ['The mic is blocked. Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
   nomic: ['No microphone found. Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
   unsupported: ['This browser can’t use the mic. Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
@@ -330,7 +377,11 @@ function toHold(why: keyof typeof HOLD_COPY | string): void {
   const [a, b] = HOLD_COPY[why] ?? HOLD_COPY.choice;
   $('hold-why').textContent = a;
   $('hold-detail').textContent =
-    why === 'blocked' && platform.ios ? 'Opened this from an app? Open it in Safari to use the mic.' : b;
+    why === 'blocked' && platform.ios
+      ? 'Opened this from an app? Open it in Safari to use the mic.'
+      : (why === 'denied' || why === 'blocked') && !platform.ios
+        ? MIC_SETTINGS
+        : b;
   $('retry').hidden = !navigator.mediaDevices;
   show('hold');
   stage.live = true;

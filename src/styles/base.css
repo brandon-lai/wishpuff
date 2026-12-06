@@ -149,3 +149,11 @@ a {
   flex: none;
 }
 
+/* A row of buttons: scenes, the 404 and the make form share it. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}

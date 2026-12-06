@@ -1,0 +1,20 @@
+{
+ "/cake?to=Ana&age=8": {
+  "live": [
+   "The mic is blocked. Press and hold anywhere to blow. To blow for real, allow the microphone in this site’s settings, then tap Try the mic again."
+  ],
+  "active": "SECTION panel=hold",
+  "detail": "To blow for real, allow the microphone in this site’s settings, then tap Try the mic again.",
+  "why": "The mic is blocked. Press and hold anywhere to blow.",
+  "afterTab": "hold-btn"
+ },
+ "/dandelion": {
+  "live": [
+   "The mic is blocked. Press and hold anywhere to blow. To blow for real, allow the microphone in this site’s settings, then tap Try the mic again."
+  ],
+  "active": "SECTION panel=hold",
+  "detail": "To blow for real, allow the microphone in this site’s settings, then tap Try the mic again.",
+  "why": "The mic is blocked. Press and hold anywhere to blow.",
+  "afterTab": "hold-btn"
+ }
+}

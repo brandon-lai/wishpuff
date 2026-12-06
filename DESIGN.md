@@ -129,7 +129,7 @@ components:
   cake on `/`): the scene leads and the interface recedes. Text is a line or
   two over a scrim, set low on the screen, never a card.
 - **Operate** (the create form at `/make`): precise and restrained. Native
-  inputs, one column at 390, the live preview beside the form from 768.
+  inputs, one column at 390, the live preview beside the form from 900 (at 768 the form stays one column, so the inputs keep a readable width).
 - **Read** (`/privacy`): one column at a reading measure.
 - `/lab` is an instrument for Brandon and is noindexed. It uses the same
   tokens but is allowed to be dense.
@@ -290,7 +290,7 @@ tier for testing.
 - **Deliberate slow motion.** Two moments run past UI timing on purpose,
   because they are the scene, not the interface: the ending's dark beat
   (1.2 s with every flame out, the PRD's "about a second") and the room's
-  light coming back up (1.1 s; 1.75 s and gentler under reduced motion). The
+  light coming back up (a 1.4 s ease-out, 2.2 s and gentler under reduced motion; the ending capture measured the room reaching full light at 1.13 s and 1.75 s, because the ease-out's tail is invisible). The
   smoke's 2–3 s rise is simulation, not a CSS transition.
 - **Frame time** on the real GPU at 390×844 @3×: 1.2 ms median for 100
   candles mid-blow, 0.8 ms in low-end mode, 1.1 ms for the dandelion with

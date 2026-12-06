@@ -49,7 +49,7 @@
     padding-bottom: calc(var(--space-7) * 1.5);
   }
   .home-page .layer::before {
-    background: linear-gradient(to top right, var(--scrim) 0, var(--scrim) 40%, transparent 75%);
+    background: radial-gradient(farthest-side at 0 100%, var(--scrim) 40%, transparent);
     inset: -6rem -12rem 0 0;
   }
 }

@@ -117,7 +117,8 @@
   outline-offset: 1px;
   border-color: var(--ring);
 }
-.field [aria-invalid='true'] {
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
   border-color: var(--destructive);
 }
 .field__error {
@@ -216,7 +217,7 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid transparent;
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-sheet);
   background: var(--surface-raised);
   box-shadow: var(--lift-shadow);
   animation: sent-in var(--dur-enter) var(--ease-out) both;

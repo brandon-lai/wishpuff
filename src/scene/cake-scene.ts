@@ -92,6 +92,8 @@ export class CakeScene {
   private raf = 0;
   private last = 0;
   private time = 0;
+  /** Reduced motion: the room's light breathes instead of flickering. */
+  private flickerAmp = 1;
   private running = false;
   private visible = true;
   private watch: FrameWatch;
@@ -111,6 +113,7 @@ export class CakeScene {
     this.look = look;
     this.framing = opts.framing ?? 'recipient';
     this.live = opts.live ?? false;
+    this.flickerAmp = opts.reducedMotion ? 0.3 : 1;
     this.quality = qualityFor(opts.tier ?? pickTier());
     this.seed = 1 + Math.floor(Math.random() * 1e6);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.quality.antialias, powerPreference: 'high-performance' });
@@ -428,7 +431,7 @@ export class CakeScene {
     this.flames?.update(this.time);
 
     // One light for all the flames.
-    const flick = 0.92 + 0.08 * Math.sin(this.time * 13.1) * Math.sin(this.time * 7.3 + 1) + 0.04 * Math.sin(this.time * 23.7);
+    const flick = 0.92 + this.flickerAmp * (0.08 * Math.sin(this.time * 13.1) * Math.sin(this.time * 7.3 + 1) + 0.04 * Math.sin(this.time * 23.7));
     // A number candle is a big block of wax with a broad flame: it lights
     // the cake like about three thin candles.
     const strength = Math.pow(litSum * (this.lay.candles[0]?.digit === -1 ? 1 : 3), 0.62);

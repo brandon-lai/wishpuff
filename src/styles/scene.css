@@ -46,6 +46,18 @@
 .layer > * {
   pointer-events: auto;
 }
+/* Zoomed in or on a short screen, the panel can be taller than the view:
+   let it scroll instead of losing its heading off the top. */
+@media (max-height: 30rem) {
+  .layer {
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .layer::before {
+    inset: 0;
+  }
+}
 
 .panel {
   grid-area: 1 / 1;
@@ -86,13 +98,6 @@
   color: var(--muted-foreground);
   font-size: var(--text-sm);
   max-width: 34ch;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
 }
 .btn--wide {
   min-width: 12rem;
@@ -140,6 +145,24 @@
   line-height: 1;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+/* A panel takes focus only when the control someone was on disappears (see
+   panels.ts). It isn't a control, so it draws no ring; Tab goes on to its
+   first button, which does. */
+.panel:focus {
+  outline: none;
+}
+/* On a phone the two endings stack at one width, instead of wrapping into a
+   short Relight over a long primary. */
+@media (max-width: 30rem) {
+  .panel--done .actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: min(100%, 20rem);
+  }
+}
+.wish .nowrap {
+  white-space: nowrap;
 }
 .note {
   font-size: var(--text-lg);

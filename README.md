@@ -191,7 +191,7 @@ Every file below is in `docs/results/`. "Real Chrome" means Chrome's fake microp
 | First try on the real browser path: six held-out blows chained into attempts, ages 1, 8, 30 and 80, 215 runs | **94.9%** with every candle out within 15 s of the first breath; median one breath; at most four. Strong blows: 100% at every age, quiet room. All seven misses are one breathy clip at −28 dBFS | [cake-browser.md](docs/results/cake-browser.md) |
 | Nearest-the-bottom candles go out first | 215 of 215 runs | same |
 | A short soft breath bends the flames and lets them recover | 3 puffs bent the flames without putting any out; meters drained back to zero | [cake-rules.md](docs/results/cake-rules.md) |
-| Smoke and the dark beat | Smoke 2.97 s; dark beat 1.20 s; the room ramps up over 1.13 s. Under reduced motion it's the same moment, slower (1.75 s) | [hold-ending-inapp.md](docs/results/hold-ending-inapp.md) |
+| Smoke and the dark beat | Smoke 2.97 s; dark beat 1.20 s; the room reaches full light 1.13 s later (a 1.4 s ease-out whose tail is invisible). Under reduced motion it's the same moment, slower (1.75 s of a 2.2 s ease) | [hold-ending-inapp.md](docs/results/hold-ending-inapp.md) |
 | Sing, then blow | Talking never put out a candle. Children's singing didn't either. **Partial fail:** close adult singing at −30 dBFS put out 2 to 9 candles before the blow. The blow that follows always cleared the cake in one breath | [sing-then-blow.md](docs/results/sing-then-blow.md) |
 | Unaided: two fresh subagents shown the recipient's screens one at a time | Both tapped, allowed the mic, and blew toward the bottom without help; denied, both used Hold to blow | [subagent-tests.md](docs/results/subagent-tests.md) |
 | Hold-to-blow, mic denied and no mic, by touch, mouse and keyboard | Every run finished in 3.3–3.5 s with one hold. "Try the mic again" starts listening when a mic appears | [hold-ending-inapp.md](docs/results/hold-ending-inapp.md) |
@@ -217,6 +217,8 @@ Every file below is in `docs/results/`. "Real Chrome" means Chrome's fake microp
 | Motion scan (transitions-agent 0.11.2) | 100 of 100 ([motion-scan.json](docs/results/motion-scan.json)) |
 | Platforms | Chrome desktop and Android emulation; Firefox 159 and WebKit 27.2 through Playwright; Safari in the iOS 26.3 and 18.1 Simulators. Each proves something different, and only a real phone proves the mic ([platforms.md](docs/results/platforms.md)) |
 | Vibration | `navigator.vibrate(80)` called once, as the last candle goes out; a browser without it still finishes ([vibrate.json](docs/results/vibrate.json)) |
+| Screen readers (Firefox, mic denied) | Each panel change is announced once through the live region, and focus moves to the new panel, never onto a button a held Space could press. One Tab reaches Hold to blow ([a11y-announce.json](docs/results/a11y-announce.json)) |
+| Fresh-eyes review (no-history reviewer, two rounds) | Round 1: `fix`, with one HIGH (panel changes weren't announced and focus was lost) and nine MEDIUM and LOW items. All were fixed in one batch. Round 2: `ship`. Still open: on cakes with many candles, the front row still crosses the piped name. Real candles do the same |
 
 ### Bugs the renders and runs found
 
@@ -229,6 +231,8 @@ Every file below is in `docs/results/`. "Real Chrome" means Chrome's fake microp
 7. **A dead end on desktop.** With the mic API missing, Firefox was told to open the cake in Firefox. Now it names the browser and points at its site settings.
 8. **Squashed scenes on iOS Safari.** The Simulator showed the cake and the dandelion drawn squashed when Safari's toolbar settled without a resize event. Both scenes now watch their canvas with a ResizeObserver.
 9. **A hover that snapped:** the quiet buttons' underline colour wasn't in the transition.
+10. **Silent panel changes.** The review found that a screen reader heard nothing when the mic was refused and the scene switched to hold-to-blow, and focus fell to the page. Now each new panel's text is announced, and focus moves to the panel.
+11. **A heading lost at 400% zoom.** At 320×180 the start panel's heading sat above the top of the view. On short screens the text layer now scrolls.
 
 ## Testing on real phones
 
