@@ -5,7 +5,7 @@
 //   node tools/corpus/cake-proxy.ts --split tune|test [--md out.md] [--json out.json]
 import { writeFileSync } from 'node:fs';
 import { manifest, beds, load, BEDS, MIC_NOISE } from './score.ts';
-import { SR, scaleTo, bedOf, micNoise, addAt, phoneChain } from './audio.ts';
+import { activeSpan, SR, scaleTo, bedOf, micNoise, addAt, phoneChain } from './audio.ts';
 import { run } from './run.ts';
 import { CandleSim, layout } from '../../src/cake/sim.ts';
 
@@ -25,11 +25,13 @@ const all = manifest();
 const blows = all.filter((c) => c.split === split && (c.category === 'blow_close' || c.category === 'blow_far'));
 const pool = beds(all, split);
 
-interface Row { clip: string; cat: string; level: number; bed: string; chain: boolean; age: string; doneAt: number | null; breaths: number; frontFirst: boolean }
+interface Row { clip: string; cat: string; sustained: boolean; level: number; bed: string; chain: boolean; age: string; doneAt: number | null; breaths: number; frontFirst: boolean }
 const rows: Row[] = [];
 let idx = 0;
 for (const clip of blows) {
   const ev = load(clip.file);
+  const [sa, sz] = activeSpan(ev, 20);
+  const sustained = (sz - sa) / SR >= 1;
   for (const level of LEVELS) {
     const blow = scaleTo(ev, level);
     for (const bed of ['quiet', 'loud'] as const) {
@@ -62,7 +64,7 @@ for (const clip of blows) {
           const order = sim.order.map((i) => sim.candles[i]);
           let frontFirst = true;
           for (let k = 1; k < order.length; k++) if (order[k].z > order[k - 1].z + 0.35 && order[k].outAt > order[k - 1].outAt + 0.05) frontFirst = false;
-          rows.push({ clip: clip.id, cat: clip.category, level, bed, chain, age, doneAt, breaths, frontFirst });
+          rows.push({ clip: clip.id, cat: clip.category, sustained, level, bed, chain, age, doneAt, breaths, frontFirst });
         }
       }
     }
@@ -86,6 +88,13 @@ for (const age of AGES) {
   const done = g.filter((r) => r.doneAt !== null);
   lines.push(`| ${age} | ${g.length} | ${pct(g.filter((r) => r.doneAt !== null && r.doneAt <= FIRST_TRY_S).length, g.length)}% | ${med(done.map((r) => r.doneAt!)).toFixed(1)} | ${med(done.map((r) => r.breaths))} |`);
 }
+lines.push('', '## Registered targets (sustained clips only)', '', '| Level | Room | Age | Attempts | Done ≤ 15 s | Front first |', '|---|---|---|---|---|---|');
+for (const [level, bed] of [[-16, 'quiet'], [-28, 'quiet'], [-16, 'loud'], [-28, 'loud'], [-40, 'quiet'], [-40, 'loud']] as const) for (const age of AGES) {
+  const g = rows.filter((r) => r.sustained && !r.chain && r.level === level && r.bed === bed && r.age === age);
+  lines.push(`| ${level} | ${bed} | ${age} | ${g.length} | ${pct(g.filter((r) => r.doneAt !== null && r.doneAt <= FIRST_TRY_S).length, g.length)}% | ${pct(g.filter((r) => r.frontFirst).length, g.length)}% |`);
+}
+const puffs = rows.filter((r) => !r.sustained);
+lines.push('', `Sub-second puff clips: ${new Set(puffs.map((r) => r.clip)).size} clips, ${pct(puffs.filter((r) => r.doneAt !== null && r.doneAt <= FIRST_TRY_S).length, puffs.length)}% of their attempts done within 15 s.`);
 lines.push('', 'Misses (not out within 15 s):', '');
 for (const r of rows.filter((r) => r.doneAt === null || r.doneAt > FIRST_TRY_S)) lines.push(`- ${r.clip} (${r.cat}) ${r.level} dBFS ${r.bed}${r.chain ? ' phone' : ''}, age ${r.age}: ${r.doneAt === null ? 'not out in 30 s' : r.doneAt.toFixed(1) + ' s'}, ${r.breaths} breaths`);
 const md = lines.join('\n') + '\n';
