@@ -1,0 +1,10 @@
+/.env
+/.env.*
+!/.env.example
+/node_modules
+/dist
+/corpus
+/tmp
+/tests
+/tools/corpus
+/docs/evidence
