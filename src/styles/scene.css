@@ -31,6 +31,8 @@
   padding: var(--space-6) max(var(--space-5), env(safe-area-inset-left)) calc(var(--space-7) + env(safe-area-inset-bottom))
     max(var(--space-5), env(safe-area-inset-right));
   pointer-events: none;
+  /* Its own stacking context, so the scrim below sits over the canvas, not under it. */
+  isolation: isolate;
 }
 /* A scrim only as tall as the text needs, so the cake stays clear. */
 .layer::before {

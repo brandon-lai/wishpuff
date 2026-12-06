@@ -21,7 +21,9 @@ export type TrackEvent =
   | 'candles_out_first_try'
   | 'relit'
   | 'make_another'
-  | 'dandelion_cleared';
+  | 'dandelion_opened'
+  | 'dandelion_cleared'
+  | 'dandelion_regrown';
 
 const send: ((event: TrackEvent) => void) | null = null;
 

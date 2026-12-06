@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#6199c2" />
+    <title>Blow a dandelion · Wishpuff</title>
+    <meta name="description" content="A dandelion clock on your phone. Make a wish and blow: a soft breath loosens a few seeds, a strong one clears the head." />
+    <meta property="og:site_name" content="Wishpuff" />
+    <meta property="og:title" content="Blow a dandelion" />
+    <meta property="og:description" content="Make a wish, then blow on your phone. The seeds fly." />
+    <meta property="og:image" content="https://wishpuff.vercel.app/og-dandelion.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A dandelion clock against a soft blue sky." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="scene-page scene-page--day">
+    <canvas class="stage" id="stage" aria-hidden="true"></canvas>
+    <picture class="still" id="still" hidden>
+      <source media="(orientation: portrait)" srcset="/stills/dandelion-p.webp" />
+      <img class="still" src="/stills/dandelion-l.webp" alt="" />
+    </picture>
+    <main class="layer" id="layer">
+      <h1 class="visually-hidden">A dandelion clock</h1>
+
+      <section class="panel" data-panel="start" hidden>
+        <p class="lede">Make a wish, then tap to start.</p>
+        <button class="btn btn--primary btn--wide" id="start" type="button">Start</button>
+        <p class="fine">Wishpuff uses your mic to hear you blow. Nothing is recorded.</p>
+      </section>
+
+      <section class="panel" data-panel="asking" hidden>
+        <p class="lede">Allow the microphone when your browser asks.</p>
+        <p class="fine">It only listens for wind on the mic. Nothing is recorded or sent.</p>
+      </section>
+
+      <section class="panel" data-panel="listening" hidden>
+        <p class="lede">Listening to the air.</p>
+        <p class="fine">Stay quiet for a second.</p>
+      </section>
+
+      <section class="panel panel--hint" data-panel="blow" hidden>
+        <p class="lede" id="hint">Blow toward the bottom of your phone.</p>
+        <p class="fine" id="closer" hidden>It’s loud where you are. Get a little closer.</p>
+        <p class="fine" id="stuck" hidden>
+          Not working?
+          <button class="btn btn--quiet btn--inline" type="button" data-go="hold">Hold to blow instead</button>
+        </p>
+        <svg class="mic-arrow" id="arrow" viewBox="0 0 24 40" aria-hidden="true">
+          <path d="M12 2v32M4 26l8 9 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </section>
+
+      <section class="panel" data-panel="hold" hidden>
+        <p class="lede" id="hold-why">Press and hold anywhere to blow.</p>
+        <p class="fine" id="hold-detail">A short press is a soft breath. Hold longer to blow harder.</p>
+        <div class="actions">
+          <button class="btn btn--primary" id="hold-btn" type="button">Hold to blow</button>
+          <button class="btn btn--quiet" id="retry" type="button">Try the mic again</button>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="inapp" hidden>
+        <p class="lede" id="inapp-title">This app can’t hear you blow.</p>
+        <p class="fine" id="inapp-how">Open this page in your browser to use the mic.</p>
+        <div class="actions">
+          <a class="btn btn--primary" id="open-chrome" href="/" hidden>Open in Chrome</a>
+          <button class="btn btn--quiet" type="button" data-go="hold">Press and hold to blow instead</button>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="bare" hidden>
+        <p class="lede">Every seed is on its way.</p>
+        <div class="actions">
+          <button class="btn btn--primary" id="grow" type="button">Grow a new one</button>
+          <a class="btn btn--quiet" href="/make">Make a birthday cake</a>
+        </div>
+      </section>
+
+      <p class="candles-left" id="count" hidden></p>
+    </main>
+    <footer class="scene-foot" id="foot">
+      <span>Audio never leaves your device.</span>
+      <a href="/privacy">Privacy</a>
+    </footer>
+    <div class="visually-hidden" aria-live="polite" id="live"></div>
+    <script type="module" src="/src/dandelion/main.ts"></script>
+  </body>
+</html>
