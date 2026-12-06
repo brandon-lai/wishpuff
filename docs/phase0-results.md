@@ -158,3 +158,47 @@ Blow rules unchanged from round 2 (B1a 82%, B1b 73%, B2 73%, B4 64%, S1b
 0.92 vs 0.20). F-singing 0 of 36, F-speech 0, F-vowel 0, F-cough 2,
 F-whisper 8, F-tap 9, F-music 3. Frozen again in the commit that adds this
 section, then the test split was rescored.
+
+## Test round 2 (test split, detector frozen with the veto)
+
+| rule | measured | verdict |
+|---|---|---|
+| B1a, B1b, B2, B4, R1 | 8/8, 8/8, 8/8, 16/16, 8/8 | PASS |
+| B3 | median 153 ms, p90 917 ms | FAIL |
+| S1a | 100% | PASS |
+| S1b | −16: 1.00, −40: 0.25 | PASS |
+| S2 | 0/8 | FAIL (badly posed) |
+| F-speech, F-vowel, F-cough | 0 of 148, 0 of 112, 0 of 74 | PASS |
+| F-singing | 6 of 24 (was 11) | FAIL |
+| F-whisper | 1 of 24 | FAIL |
+| F-tap | 6 of 24 | FAIL |
+| F-music | 1 of 18 | FAIL |
+
+**Verdict as pre-registered: FAIL.** What the failures are:
+
+- **Singing, 5 of the 6:** the onsets land 0.15–0.25 s after the clip starts,
+  before anyone sings. fs759392 ("3 people celebrating a birthday in a
+  traffic jam") opens on car-interior rumble at about −55 dB in the low band,
+  30 dB over the quiet room the detector calibrated on; fs574342 and fs853098
+  open on outdoor ambience. The scene builder drops each recording, with its
+  own background, into a room *after* the 1 s calibration, so the detector
+  never had the chance to learn that background. In use, calibration runs in
+  the same room as the singing. This is a weakness of the scene construction
+  rather than of the detector, but it was not foreseen in the
+  pre-registration, so the verdict stands.
+- **Tap, 5 of 6 on the phone-like chain:** the chain's compressor and AGC lift
+  handling noise between knocks into a sustained broadband bed.
+- **B3:** fs720066's first onset comes 917 ms after its marked start; it
+  still puts out the candle at 2.75 s.
+- **S2:** as in tuning, Coswara's "shallow" (panting) reads as tiny onsets of
+  wind 0.06–0.08 and "deep" as nothing.
+
+Blowing is solid on unseen clips: every strong, soft, loud-room and
+phone-chain blow put out the candle, at a median of 153 ms to onset.
+Talking, sustained vowels and coughs never did. What's left are the cases a
+blow detector built on loudness and noisiness can't fully rule out: rubbing
+the phone and whispering right into it. The product answers those with the
+candle meter (a blip doesn't put a candle out) and the hold-to-blow
+fallback, and Brandon's phones on /lab are the next test.
+
+No further rounds: further changes would be fitting the test split.
