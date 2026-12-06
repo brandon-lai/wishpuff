@@ -35,7 +35,7 @@ let started = 0;
 const params: DetectorParams = { ...DEFAULT_PARAMS };
 
 function fmt(n: number, d = 1): string {
-  return Number.isFinite(n) ? n.toFixed(d) : '–';
+  return Number.isFinite(n) ? n.toFixed(d) : '…';
 }
 
 function buildSliders(): void {

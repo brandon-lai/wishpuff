@@ -105,7 +105,8 @@
 }
 
 .panel--hint {
-  padding-bottom: var(--space-6);
+  /* Clears the mic arrow even with both the "closer" and "not working" lines showing. */
+  padding-bottom: calc(var(--space-6) + var(--space-4));
 }
 .mic-arrow {
   position: fixed;
@@ -113,7 +114,7 @@
   bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
   width: 1.5rem;
   height: 2.5rem;
-  margin-left: -0.75rem;
+  margin-left: calc(var(--space-3) * -1);
   color: var(--primary);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -175,7 +176,7 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  margin-block: -12px;
+  margin-block: calc(var(--space-3) * -1);
 }
 .scene-page[data-state='blow'] .scene-foot,
 .scene-page[data-state='done'] .scene-foot {

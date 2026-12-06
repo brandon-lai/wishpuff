@@ -75,6 +75,7 @@
   --destructive: var(--ember-300);
   --scrim: oklch(0.13 0.012 55 / 0.72);
   --ring-shadow: 0 0 0 1px oklch(0.95 0.008 55 / 0.1);
+  --swatch-edge: oklch(0.05 0.01 55 / 0.25);
   --lift-shadow: 0 0 0 1px oklch(0.95 0.008 55 / 0.08), 0 12px 32px -12px oklch(0.05 0.01 55 / 0.7);
   --selection: oklch(0.8 0.155 68 / 0.35);
 

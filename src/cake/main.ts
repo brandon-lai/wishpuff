@@ -107,6 +107,8 @@ interface Stage {
   wind: number;
   live: boolean;
   room: number;
+  /** Raise the cake to make room for the wish under it (portrait only). */
+  lifted: boolean;
   onOut: ((indices: number[], allOut: boolean) => void) | null;
   relight(): void;
   start(): void;
@@ -118,6 +120,7 @@ class StillStage implements Stage {
   wind = 0;
   live = false;
   room = 0;
+  lifted = false;
   onOut: Stage['onOut'] = null;
   private last = 0;
   relight(): void {
@@ -205,6 +208,8 @@ function finish(): void {
   setTimeout(() => {
     stopMic();
     log('lights-up');
+    // Move the cake up while the room is still dark, so nobody sees it jump.
+    stage.lifted = true;
     const t0 = performance.now();
     const rise = (now: number) => {
       const k = Math.min(1, (now - t0) / LIGHTS_UP_MS);
@@ -226,6 +231,7 @@ $('relight').addEventListener('click', () => {
   track('relit');
   log('relight');
   stage.relight();
+  stage.lifted = false;
   updateCount();
   if (micKnownBad || fallbackUsed) {
     show('hold');

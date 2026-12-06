@@ -12,9 +12,11 @@
 }
 .lab__head h1 {
   font-size: var(--text-2xl);
+  text-wrap: balance;
 }
 .lab h2 {
   font-size: var(--text-lg);
+  text-wrap: balance;
 }
 .lab__lede,
 .lab__note,
@@ -64,7 +66,6 @@
   font-weight: 600;
 }
 .meter__label output {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .meter__track {
@@ -141,6 +142,14 @@
   min-height: 44px;
   display: flex;
   align-items: center;
+  border-radius: var(--radius-control);
+}
+/* The summary sits flush with the text column, so its ring hugs it. */
+.lab__details summary:focus-visible {
+  outline-offset: 0;
+}
+.slider input:active {
+  cursor: grabbing;
 }
 .sliders {
   display: grid;

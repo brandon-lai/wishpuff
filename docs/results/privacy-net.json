@@ -1,0 +1,55 @@
+{
+  "when": "2026-12-06T03:22:38.665Z",
+  "base": "http://127.0.0.1:5394",
+  "clip": "/tmp/wp/seeds/fs272018_-16_quiet.wav",
+  "flows": [
+    {
+      "flow": "cake",
+      "finished": true,
+      "micLabel": "Fake Default Audio Input",
+      "requestsBeforeTap": 15,
+      "requestsAfterTap": 1,
+      "after": [
+        {
+          "phase": "after-tap",
+          "method": "GET",
+          "url": "http://127.0.0.1:5394/favicon.svg",
+          "type": "Other",
+          "hasBody": false,
+          "initiator": "other"
+        }
+      ],
+      "offenders": [],
+      "thirdPartyAnyPhase": []
+    },
+    {
+      "flow": "dandelion",
+      "finished": true,
+      "micLabel": "Fake Default Audio Input",
+      "requestsBeforeTap": 14,
+      "requestsAfterTap": 1,
+      "after": [
+        {
+          "phase": "after-tap",
+          "method": "GET",
+          "url": "http://127.0.0.1:5394/favicon.svg",
+          "type": "Other",
+          "hasBody": false,
+          "initiator": "other"
+        }
+      ],
+      "offenders": [],
+      "thirdPartyAnyPhase": []
+    },
+    {
+      "flow": "lab",
+      "finished": true,
+      "micLabel": "Fake Default Audio Input",
+      "requestsBeforeTap": 10,
+      "requestsAfterTap": 0,
+      "after": [],
+      "offenders": [],
+      "thirdPartyAnyPhase": []
+    }
+  ]
+}

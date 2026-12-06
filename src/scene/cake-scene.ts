@@ -285,6 +285,17 @@ export class CakeScene {
     this.room = 0;
   }
 
+  private liftedNow = false;
+  /** The ending: raise the cake so "Happy birthday" and the message sit below it, not over the plate. */
+  get lifted(): boolean {
+    return this.liftedNow;
+  }
+  set lifted(v: boolean) {
+    if (v === this.liftedNow) return;
+    this.liftedNow = v;
+    this.resize();
+  }
+
   /** Called on resize; framing keeps the whole cake and its flames in view. */
   resize(): void {
     const w = this.canvas.clientWidth || 1;
@@ -299,7 +310,10 @@ export class CakeScene {
     // 1.25 of half-height (the cake plus its tallest flames).
     const home = this.framing === 'home';
     const halfW = this.framing === 'preview' ? 1.5 : home ? (aspect < 0.8 ? 1.8 : 1.75) : 1.42;
-    const halfH = this.framing === 'preview' ? 1.12 : home ? 1.75 : 1.3;
+    // A wide screen has no room below the cake, so the lifted ending pulls
+    // back and raises it into the top half, clear of the message.
+    const wideLift = this.liftedNow && this.framing === 'recipient' && aspect >= 0.8;
+    const halfH = this.framing === 'preview' ? 1.12 : home ? 1.75 : wideLift ? 2.45 : 1.3;
     const d = Math.max(halfW / (t * aspect), halfH / t);
     const elev = THREE.MathUtils.degToRad(home ? 26 : 32);
     const target = new THREE.Vector3(0, TOP * 0.72, 0);
@@ -314,7 +328,8 @@ export class CakeScene {
     // headline; on a wide screen the home cake moves right of the text column.
     let dx = 0;
     let dy = 0;
-    if (aspect < 0.8) dy = this.framing === 'recipient' ? 0.07 : home ? 0.26 : 0;
+    if (aspect < 0.8) dy = this.framing === 'recipient' ? (this.liftedNow ? 0.17 : 0.07) : home ? 0.26 : 0;
+    else if (wideLift) dy = 0.22;
     else if (home && aspect > 1.1) dx = -0.2;
     if (dx || dy) this.camera.setViewOffset(w, h, w * dx, h * dy, w, h);
     else this.camera.clearViewOffset();

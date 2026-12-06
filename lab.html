@@ -28,7 +28,7 @@
           <div class="meter">
             <div class="meter__label"><span>Wind</span><output id="wind-val">0.00</output></div>
             <div class="meter__track"><div class="meter__fill" id="wind-bar"></div><div class="meter__peak" id="wind-peak"></div></div>
-            <p class="lab__state"><span id="state">calibrating</span> · floor <output id="floor">…</output> dB<span id="too-loud" hidden> · Get a little closer</span></p>
+            <p class="lab__state"><span id="state">calibrating</span>, floor <output id="floor">…</output> dB<span id="too-loud" hidden>. Get a little closer.</span></p>
           </div>
         </div>
 
@@ -37,13 +37,13 @@
         <table class="feat" aria-label="Features this frame">
           <thead><tr><th scope="col">Check</th><th scope="col">Now</th><th scope="col">Needs</th><th scope="col">Pass</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Loud: low band above floor</th><td><output id="f-rise">–</output> dB</td><td>≥ <span id="t-rise"></span> dB</td><td id="p-loud">–</td></tr>
-            <tr><th scope="row">Low: low band minus hiss band</th><td><output id="f-lh">–</output> dB</td><td>≥ <span id="t-lh"></span> dB</td><td id="p-low">–</td></tr>
-            <tr><th scope="row">Noisy: spectral flatness</th><td><output id="f-flat">–</output></td><td>≥ <span id="t-flat"></span></td><td id="p-noisy">–</td></tr>
-            <tr><th scope="row">Shaped: breath-likeness, smoothed</th><td><output id="f-shape">–</output></td><td>≥ <span id="t-shape"></span></td><td id="p-shape">–</td></tr>
-            <tr><th scope="row">Unvoiced: harmonic peak prominence (vetoes 150 ms)</th><td><output id="f-prom">–</output> dB</td><td>&lt; <span id="t-prom"></span> dB</td><td id="p-prom">–</td></tr>
-            <tr><th scope="row">Low band level</th><td><output id="f-low">–</output> dB</td><td colspan="2">80 Hz to 1 kHz</td></tr>
-            <tr><th scope="row">Hiss band level</th><td><output id="f-high">–</output> dB</td><td colspan="2">2 to 8 kHz</td></tr>
+            <tr><th scope="row">Loud: low band above floor</th><td><output id="f-rise">…</output> dB</td><td>≥ <span id="t-rise"></span> dB</td><td id="p-loud">…</td></tr>
+            <tr><th scope="row">Low: low band minus hiss band</th><td><output id="f-lh">…</output> dB</td><td>≥ <span id="t-lh"></span> dB</td><td id="p-low">…</td></tr>
+            <tr><th scope="row">Noisy: spectral flatness</th><td><output id="f-flat">…</output></td><td>≥ <span id="t-flat"></span></td><td id="p-noisy">…</td></tr>
+            <tr><th scope="row">Shaped: breath-likeness, smoothed</th><td><output id="f-shape">…</output></td><td>≥ <span id="t-shape"></span></td><td id="p-shape">…</td></tr>
+            <tr><th scope="row">Unvoiced: harmonic peak prominence (vetoes 150 ms)</th><td><output id="f-prom">…</output> dB</td><td>&lt; <span id="t-prom"></span> dB</td><td id="p-prom">…</td></tr>
+            <tr><th scope="row">Low band level</th><td><output id="f-low">…</output> dB</td><td colspan="2">80 Hz to 1 kHz</td></tr>
+            <tr><th scope="row">Hiss band level</th><td><output id="f-high">…</output> dB</td><td colspan="2">2 to 8 kHz</td></tr>
           </tbody>
         </table>
 
@@ -72,7 +72,7 @@
       </section>
 
       <footer class="lab__foot">
-        <p>Test script: blow softly, then hard, from about 10 cm. Then talk, sing a line of "Happy Birthday", tap the screen and cough. Breaths should appear only for the blows. Then blow at the bottom edge and at the top edge, and compare peaks. Paste "Copy readings" back to the build thread.</p>
+        <p>Test script: blow softly, then hard, from about 10 cm. Then talk, sing a line of “Happy Birthday”, tap the screen and cough. Breaths should appear only for the blows. Then blow at the bottom edge and at the top edge, and compare peaks. Paste “Copy readings” back to the build thread.</p>
       </footer>
     </main>
     <script type="module" src="/src/lab/main.ts"></script>
