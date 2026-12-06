@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0604" />
+    <title>A birthday cake for you · Wishpuff</title>
+    <meta name="description" content="Someone made you a birthday cake. Make a wish, then blow on your phone to put the candles out." />
+    <!--og-->
+    <meta property="og:site_name" content="Wishpuff" />
+    <meta property="og:title" content="A birthday cake for you" />
+    <meta property="og:description" content="Make a wish, then blow on your phone to put the candles out." />
+    <meta property="og:image" content="https://wishpuff.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A birthday cake with lit candles in a dark room." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--/og-->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/sacramento.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="scene-page">
+    <canvas class="stage" id="stage" aria-hidden="true"></canvas>
+    <img class="still" id="still" src="/stills/cake-dark.webp" alt="" hidden />
+    <main class="layer" id="layer">
+      <h1 class="visually-hidden" id="title">A birthday cake</h1>
+
+      <section class="panel" data-panel="start" hidden>
+        <p class="lede">Make a wish, then tap to start.</p>
+        <button class="btn btn--primary btn--wide" id="start" type="button">Start</button>
+        <p class="fine">Wishpuff uses your mic to hear you blow. Nothing is recorded.</p>
+      </section>
+
+      <section class="panel" data-panel="asking" hidden>
+        <p class="lede">Allow the microphone when your browser asks.</p>
+        <p class="fine">It only listens for wind on the mic. Nothing is recorded or sent.</p>
+      </section>
+
+      <section class="panel" data-panel="listening" hidden>
+        <p class="lede">Listening to the room.</p>
+        <p class="fine">Stay quiet for a second.</p>
+      </section>
+
+      <section class="panel panel--hint" data-panel="blow" hidden>
+        <p class="lede" id="hint">Blow toward the bottom of your phone.</p>
+        <p class="fine" id="closer" hidden>It’s loud where you are. Get a little closer.</p>
+        <p class="fine" id="stuck" hidden>
+          Not working?
+          <button class="btn btn--quiet btn--inline" type="button" data-go="hold">Hold to blow instead</button>
+        </p>
+        <svg class="mic-arrow" id="arrow" viewBox="0 0 24 40" aria-hidden="true">
+          <path d="M12 2v32M4 26l8 9 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </section>
+
+      <section class="panel" data-panel="hold" hidden>
+        <p class="lede" id="hold-why">Press and hold anywhere to blow.</p>
+        <p class="fine" id="hold-detail">The longer you hold, the harder you blow.</p>
+        <div class="actions">
+          <button class="btn btn--primary" id="hold-btn" type="button">Hold to blow</button>
+          <button class="btn btn--quiet" id="retry" type="button">Try the mic again</button>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="inapp" hidden>
+        <p class="lede" id="inapp-title">This app can’t hear you blow.</p>
+        <p class="fine" id="inapp-how">Open this page in your browser to use the mic.</p>
+        <div class="actions">
+          <a class="btn btn--primary" id="open-chrome" href="/" hidden>Open in Chrome</a>
+          <button class="btn btn--quiet" type="button" data-go="hold">Press and hold to blow instead</button>
+        </div>
+      </section>
+
+      <section class="panel panel--done" data-panel="done" hidden>
+        <h2 class="wish" id="wish">Happy birthday</h2>
+        <p class="note" id="note" hidden></p>
+        <div class="actions">
+          <button class="btn" id="relight" type="button">Relight</button>
+          <a class="btn btn--primary" href="/make" id="another">Make one for someone else</a>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="broken" hidden>
+        <h2 class="title">This cake didn’t arrive in one piece.</h2>
+        <p class="fine">The link may have been cut short. Ask whoever sent it to share it again, or make a cake of your own.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="/make">Make a cake</a>
+        </div>
+      </section>
+
+      <p class="candles-left" id="count" hidden></p>
+    </main>
+    <footer class="scene-foot" id="foot">
+      <span>Audio never leaves your device.</span>
+      <a href="/privacy">Privacy</a>
+    </footer>
+    <div class="visually-hidden" aria-live="polite" id="live"></div>
+    <script type="module" src="/src/cake/main.ts"></script>
+  </body>
+</html>

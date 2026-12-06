@@ -7,7 +7,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     rollupOptions: {
-      input: { index: page('index'), lab: page('lab') },
+      input: { index: page('index'), lab: page('lab'), cake: page('cake') },
     },
   },
   server: { host: '127.0.0.1' },
