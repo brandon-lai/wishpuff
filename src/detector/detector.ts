@@ -1,0 +1,301 @@
+/**
+ * Wishpuff breath detector.
+ *
+ * One pure module, no DOM and no Web Audio: a dB magnitude spectrum goes in
+ * (exactly what AnalyserNode.getFloatFrequencyData gives), features and a
+ * wind strength from 0 to 1 come out. The browser feeds it from a real
+ * AnalyserNode; tools/ feeds it from spectrum.ts over decoded files, so the
+ * whole corpus is scored by the same code that ships.
+ *
+ * Breath on a microphone is wind noise: loud, low, noisy and steady.
+ *   loud   - low-band energy well above the room's calibrated floor
+ *   low    - more energy below 1 kHz than in the hiss band above 2 kHz
+ *   noisy  - spectral flatness of the low band, measured per sub-band so the
+ *            natural downward slope of wind noise doesn't read as "tonal",
+ *            while voiced speech and singing (harmonic combs) do
+ *   steady - all three hold for a minimum run of frames (about 100 ms)
+ *
+ * The method follows the wind-noise detection literature (spectral flatness,
+ * low-frequency energy and band ratios); see CREDITS.md.
+ */
+
+export interface DetectorParams {
+  /** Low band, Hz. Wind turbulence at a mic port lives here. */
+  lowHz: [number, number];
+  /** High (hiss) band, Hz. Whispers and "shh" live here. */
+  highHz: [number, number];
+  /** Number of equal-width sub-bands across the low band for flatness. */
+  flatBands: number;
+  /** dB above the floor the low band must reach to count as loud. */
+  minRiseDb: number;
+  /** Minimum sub-band spectral flatness (0..1) to count as noisy. */
+  minFlatness: number;
+  /** Minimum low-minus-high band level, dB, to count as low. */
+  minLowHighDb: number;
+  /** Consecutive breath frames, in ms, before a breath starts. */
+  onsetMs: number;
+  /** Non-breath frames, in ms, tolerated inside a breath before it ends. */
+  holdMs: number;
+  /** dB above minRise that maps to full strength. */
+  rangeDb: number;
+  /** Smoothing time constants, ms. */
+  attackMs: number;
+  releaseMs: number;
+  /** Calibration length, ms. Listened to in silence. */
+  calibrateMs: number;
+  /** Floor above which we suggest getting closer, dBFS-ish (analyser dB). */
+  loudFloorDb: number;
+  /**
+   * Lowest floor allowed, analyser dB. A real mic always hisses; an OS that
+   * hands over digital silence mustn't make the next whisper a huge rise.
+   */
+  minFloorDb: number;
+  /** Floor adaptation rates outside a breath, dB per second. */
+  floorRiseDbPerS: number;
+  floorFallDbPerS: number;
+}
+
+export const DEFAULT_PARAMS: DetectorParams = {
+  lowHz: [80, 1000],
+  highHz: [2000, 8000],
+  flatBands: 4,
+  minRiseDb: 14,
+  minFlatness: 0.3,
+  minLowHighDb: 6,
+  onsetMs: 100,
+  holdMs: 60,
+  rangeDb: 24,
+  attackMs: 40,
+  releaseMs: 260,
+  calibrateMs: 1000,
+  loudFloorDb: -62,
+  minFloorDb: -125,
+  floorRiseDbPerS: 2,
+  floorFallDbPerS: 12,
+};
+
+export type GateState = 'calibrating' | 'idle' | 'candidate' | 'breath';
+
+export interface Features {
+  /** Mean power of the low band, dB. */
+  lowDb: number;
+  /** Mean power of the high band, dB. */
+  highDb: number;
+  /** lowDb - highDb. */
+  lowHighDb: number;
+  /** Mean sub-band spectral flatness of the low band, 0..1. */
+  flatness: number;
+  /** lowDb - floor. */
+  riseDb: number;
+}
+
+export interface DetectorFrame extends Features {
+  t: number;
+  floorDb: number;
+  state: GateState;
+  /** All three per-frame checks passed. */
+  breathFrame: boolean;
+  pass: { loud: boolean; low: boolean; noisy: boolean };
+  /** Is a breath in progress (after the onset run)? */
+  breathing: boolean;
+  /** Smoothed wind strength, 0..1. Zero unless breathing or releasing. */
+  wind: number;
+  /** True on the single frame a breath starts. */
+  onset: boolean;
+  /** True while the calibrated floor is so high a breath may not clear it. */
+  tooLoud: boolean;
+}
+
+const LN10_10 = Math.LN10 / 10;
+
+/** Mean of power over [a, b) of a dB spectrum, returned in dB. */
+function bandDb(db: Float32Array, a: number, b: number): number {
+  let s = 0;
+  for (let i = a; i < b; i++) s += Math.exp(db[i] * LN10_10);
+  return 10 * Math.log10(s / Math.max(1, b - a) + 1e-30);
+}
+
+/** Geometric over arithmetic mean of power over [a, b). */
+function flatnessOf(db: Float32Array, a: number, b: number): number {
+  let logSum = 0;
+  let sum = 0;
+  const n = b - a;
+  if (n <= 0) return 0;
+  for (let i = a; i < b; i++) {
+    const d = Math.max(db[i], -200);
+    logSum += d * LN10_10;
+    sum += Math.exp(d * LN10_10);
+  }
+  const geo = Math.exp(logSum / n);
+  return geo / (sum / n + 1e-30);
+}
+
+export class BreathDetector {
+  readonly params: DetectorParams;
+  private readonly binHz: number;
+  private readonly bins: number;
+  private lowA = 0;
+  private lowB = 0;
+  private highA = 0;
+  private highB = 0;
+  private subBands: Array<[number, number]> = [];
+
+  private t = 0;
+  private calib: number[] = [];
+  private floor = -Infinity;
+  private run = 0;
+  private gap = 0;
+  private breathing = false;
+  private wind = 0;
+  /** Extra dB added to the floor while the app's own sound plays. */
+  private duck = 0;
+
+  constructor(sampleRate: number, fftSize: number, params: Partial<DetectorParams> = {}) {
+    this.params = { ...DEFAULT_PARAMS, ...params };
+    this.binHz = sampleRate / fftSize;
+    this.bins = fftSize / 2;
+    this.layout();
+  }
+
+  private layout(): void {
+    const p = this.params;
+    const bin = (hz: number) => Math.min(this.bins, Math.max(1, Math.round(hz / this.binHz)));
+    this.lowA = bin(p.lowHz[0]);
+    this.lowB = bin(p.lowHz[1]);
+    this.highA = bin(p.highHz[0]);
+    this.highB = bin(p.highHz[1]);
+    this.subBands = [];
+    const w = (this.lowB - this.lowA) / p.flatBands;
+    for (let k = 0; k < p.flatBands; k++) {
+      this.subBands.push([Math.round(this.lowA + k * w), Math.round(this.lowA + (k + 1) * w)]);
+    }
+  }
+
+  /** Change thresholds live (the /lab sliders). Band edits re-layout bins. */
+  set(params: Partial<DetectorParams>): void {
+    Object.assign(this.params, params);
+    this.layout();
+  }
+
+  /** Start over, including a fresh calibration. */
+  reset(): void {
+    this.t = 0;
+    this.calib = [];
+    this.floor = -Infinity;
+    this.run = 0;
+    this.gap = 0;
+    this.breathing = false;
+    this.wind = 0;
+  }
+
+  /**
+   * The app is playing its own sound at roughly this level (0..1). The
+   * detector raises its loudness bar while it does, so a whoosh that leaks
+   * back into the mic can't feed itself (the self-feedback trap).
+   */
+  setAppSound(level: number): void {
+    this.duck = Math.max(0, Math.min(1, level)) * 8;
+  }
+
+  get calibrated(): boolean {
+    return this.floor > -Infinity;
+  }
+
+  get floorDb(): number {
+    return this.floor;
+  }
+
+  features(db: Float32Array): Features {
+    const lowDb = bandDb(db, this.lowA, this.lowB);
+    const highDb = bandDb(db, this.highA, this.highB);
+    let f = 0;
+    for (const [a, b] of this.subBands) f += flatnessOf(db, a, b);
+    f /= this.subBands.length;
+    return { lowDb, highDb, lowHighDb: lowDb - highDb, flatness: f, riseDb: lowDb - this.floor };
+  }
+
+  /** Feed one spectrum frame. dtMs is the time since the previous frame. */
+  process(db: Float32Array, dtMs: number): DetectorFrame {
+    const p = this.params;
+    this.t += dtMs;
+    const ft = this.features(db);
+
+    if (!this.calibrated) {
+      this.calib.push(ft.lowDb);
+      if (this.t >= p.calibrateMs) {
+        // Median rather than mean, so a stray knock during calibration
+        // doesn't lift the floor.
+        const s = [...this.calib].sort((a, b) => a - b);
+        this.floor = Math.max(p.minFloorDb, s[Math.floor(s.length / 2)]);
+        this.calib = [];
+      }
+      return {
+        ...ft,
+        riseDb: 0,
+        t: this.t,
+        floorDb: this.floor,
+        state: 'calibrating',
+        breathFrame: false,
+        pass: { loud: false, low: false, noisy: false },
+        breathing: false,
+        wind: 0,
+        onset: false,
+        tooLoud: false,
+      };
+    }
+
+    const rise = ft.lowDb - this.floor;
+    const loud = rise >= p.minRiseDb + this.duck;
+    const low = ft.lowHighDb >= p.minLowHighDb;
+    const noisy = ft.flatness >= p.minFlatness;
+    const breathFrame = loud && low && noisy;
+
+    let onset = false;
+    if (breathFrame) {
+      this.run += dtMs;
+      this.gap = 0;
+      if (!this.breathing && this.run >= p.onsetMs) {
+        this.breathing = true;
+        onset = true;
+      }
+    } else {
+      this.gap += dtMs;
+      if (!this.breathing || this.gap > p.holdMs) {
+        this.run = 0;
+        this.breathing = false;
+      }
+    }
+
+    // Floor tracks the room only outside breath, rising slowly (a fan
+    // switching on) and falling faster (the room getting quieter).
+    if (!this.breathing && !breathFrame) {
+      const d = ft.lowDb - this.floor;
+      const s = dtMs / 1000;
+      if (d > 0) this.floor += Math.min(d, p.floorRiseDbPerS * s);
+      else this.floor += Math.max(d, -p.floorFallDbPerS * s);
+      if (this.floor < p.minFloorDb) this.floor = p.minFloorDb;
+    }
+
+    const target = this.breathing
+      ? Math.max(0, Math.min(1, (rise - p.minRiseDb - this.duck) / p.rangeDb + 0.08))
+      : 0;
+    const tau = target > this.wind ? p.attackMs : p.releaseMs;
+    const k = 1 - Math.exp(-dtMs / tau);
+    this.wind += (target - this.wind) * k;
+    if (this.wind < 1e-3) this.wind = 0;
+
+    return {
+      ...ft,
+      riseDb: rise,
+      t: this.t,
+      floorDb: this.floor,
+      state: this.breathing ? 'breath' : this.run > 0 ? 'candidate' : 'idle',
+      breathFrame,
+      pass: { loud, low, noisy },
+      breathing: this.breathing,
+      wind: this.wind,
+      onset,
+      tooLoud: this.floor > p.loudFloorDb,
+    };
+  }
+}

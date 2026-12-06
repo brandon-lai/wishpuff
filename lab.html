@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0b0604" />
+    <title>Wishpuff lab: breath detection</title>
+    <meta name="description" content="Wishpuff's breath detector, live, with every number it uses. Nothing is recorded." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <main class="lab">
+      <header class="lab__head">
+        <h1>Wishpuff lab</h1>
+        <p class="lab__lede">The breath detector the cake and the dandelion use, with every number showing. It reads loudness and frequency numbers each frame and throws them away. Nothing is recorded or sent.</p>
+      </header>
+
+      <section class="lab__start" id="start-panel">
+        <button class="btn btn--primary" id="start" type="button">Start the microphone</button>
+        <p class="lab__note" id="start-note">The first second listens to the room in silence, so stay quiet until the floor shows a number.</p>
+      </section>
+
+      <section class="lab__live" id="live" hidden aria-label="Live detector">
+        <div class="lab__hero">
+          <div class="light" id="light" role="img" aria-label="Breath: no"></div>
+          <div class="meter">
+            <div class="meter__label"><span>Wind</span><output id="wind-val">0.00</output></div>
+            <div class="meter__track"><div class="meter__fill" id="wind-bar"></div><div class="meter__peak" id="wind-peak"></div></div>
+            <p class="lab__state"><span id="state">calibrating</span> · floor <output id="floor">…</output> dB<span id="too-loud" hidden> · Get a little closer</span></p>
+          </div>
+        </div>
+
+        <canvas class="spectrum" id="spectrum" width="720" height="180" aria-label="Live spectrum, 0 to 8 kHz" role="img"></canvas>
+
+        <table class="feat" aria-label="Features this frame">
+          <thead><tr><th scope="col">Check</th><th scope="col">Now</th><th scope="col">Needs</th><th scope="col">Pass</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Loud: low band above floor</th><td><output id="f-rise">–</output> dB</td><td>≥ <span id="t-rise"></span> dB</td><td id="p-loud">–</td></tr>
+            <tr><th scope="row">Low: low band minus hiss band</th><td><output id="f-lh">–</output> dB</td><td>≥ <span id="t-lh"></span> dB</td><td id="p-low">–</td></tr>
+            <tr><th scope="row">Noisy: spectral flatness</th><td><output id="f-flat">–</output></td><td>≥ <span id="t-flat"></span></td><td id="p-noisy">–</td></tr>
+            <tr><th scope="row">Low band level</th><td><output id="f-low">–</output> dB</td><td colspan="2">80 Hz to 1 kHz</td></tr>
+            <tr><th scope="row">Hiss band level</th><td><output id="f-high">–</output> dB</td><td colspan="2">2 to 8 kHz</td></tr>
+          </tbody>
+        </table>
+
+        <div class="lab__row">
+          <button class="btn" id="recal" type="button">Recalibrate</button>
+          <button class="btn" id="reset-peaks" type="button">Clear breaths</button>
+          <button class="btn btn--primary" id="copy" type="button">Copy readings</button>
+        </div>
+        <p class="lab__note" id="copy-status" role="status" aria-live="polite"></p>
+
+        <h2>Breaths this session</h2>
+        <ol class="breaths" id="breaths"><li class="breaths__empty">None yet. Blow toward the bottom edge of your phone.</li></ol>
+
+        <details class="lab__details">
+          <summary>Thresholds</summary>
+          <div class="sliders" id="sliders"></div>
+        </details>
+
+        <h2>What this browser actually applied</h2>
+        <dl class="env" id="env"></dl>
+      </section>
+
+      <section class="lab__fail" id="fail" hidden>
+        <h2 id="fail-title">No microphone</h2>
+        <p id="fail-body"></p>
+      </section>
+
+      <footer class="lab__foot">
+        <p>Test script: blow softly, then hard, from about 10 cm. Then talk, sing a line of "Happy Birthday", tap the screen and cough. Breaths should appear only for the blows. Then blow at the bottom edge and at the top edge, and compare peaks. Paste "Copy readings" back to the build thread.</p>
+      </footer>
+    </main>
+    <script type="module" src="/src/lab/main.ts"></script>
+  </body>
+</html>

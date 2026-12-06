@@ -1,0 +1,70 @@
+/**
+ * Browser and in-app browser detection, by user agent *and* by behaviour.
+ * The scenes use this to decide whether to offer "Open in Safari/Chrome".
+ */
+
+export interface Platform {
+  ios: boolean;
+  android: boolean;
+  mobile: boolean;
+  /** Name of the in-app browser, if the user agent gives one away. */
+  inApp: string | null;
+  /** Short human name of the browser, for /lab readings. */
+  browser: string;
+  hasMediaDevices: boolean;
+  hasVibrate: boolean;
+}
+
+const IN_APP: Array<[RegExp, string]> = [
+  [/Instagram/i, 'Instagram'],
+  [/FBAN|FBAV|FB_IAB|FBIOS/i, 'Facebook'],
+  [/Messenger|FB_IAB\/MESSENGER/i, 'Messenger'],
+  [/\bLine\//i, 'LINE'],
+  [/MicroMessenger/i, 'WeChat'],
+  [/musical_ly|TikTok|BytedanceWebview|trill/i, 'TikTok'],
+  [/Snapchat/i, 'Snapchat'],
+  [/Twitter|TwitterAndroid/i, 'X'],
+  [/LinkedInApp/i, 'LinkedIn'],
+  [/Pinterest/i, 'Pinterest'],
+  [/GSA\//i, 'Google app'],
+  [/KAKAOTALK/i, 'KakaoTalk'],
+  [/Discord/i, 'Discord'],
+  [/Slack/i, 'Slack'],
+];
+
+export function detectPlatform(nav: Navigator = navigator): Platform {
+  const ua = nav.userAgent;
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  let inApp: string | null = null;
+  for (const [re, name] of IN_APP) if (re.test(ua)) inApp = name;
+  // Android WebViews mark themselves with "; wv)".
+  if (!inApp && android && /; wv\)/.test(ua)) inApp = 'an app';
+  // iOS WKWebViews lack "Safari/" but keep "AppleWebKit"; real Safari, Chrome
+  // (CriOS), Firefox (FxiOS) and Edge (EdgiOS) all name themselves.
+  if (!inApp && ios && /AppleWebKit/.test(ua) && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua)) inApp = 'an app';
+  const browser = /EdgiOS|Edg\//.test(ua)
+    ? 'Edge'
+    : /CriOS|Chrome\//.test(ua)
+      ? 'Chrome'
+      : /FxiOS|Firefox\//.test(ua)
+        ? 'Firefox'
+        : /Safari\//.test(ua)
+          ? 'Safari'
+          : 'Unknown';
+  return {
+    ios,
+    android,
+    mobile: ios || android || /Mobi/i.test(ua),
+    inApp,
+    browser,
+    hasMediaDevices: !!nav.mediaDevices?.getUserMedia,
+    hasVibrate: typeof nav.vibrate === 'function',
+  };
+}
+
+/** A link that asks Android to open this page in Chrome. */
+export function chromeIntent(url: string): string {
+  const u = new URL(url);
+  return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+}

@@ -1,0 +1,135 @@
+/* Wishpuff tokens. Every colour, face, radius and curve lives here; nothing
+   after :root names a literal colour or font-family. Ramps were built in
+   OKLCH with culori (see DESIGN.md). */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/bricolage.woff2') format('woff2');
+  font-weight: 500 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sacramento';
+  src: url('/fonts/sacramento.woff2') format('woff2');
+  font-display: block;
+}
+
+:root {
+  /* Primitives: umber (the room), flame (candlelight), ember (errors),
+     sky (the dandelion's daylight). */
+  --umber-950: oklch(0.13 0.012 55);
+  --umber-900: oklch(0.16 0.014 55);
+  --umber-850: oklch(0.2 0.016 55);
+  --umber-800: oklch(0.25 0.018 55);
+  --umber-700: oklch(0.32 0.02 55);
+  --umber-600: oklch(0.42 0.022 55);
+  --umber-500: oklch(0.55 0.022 55);
+  --umber-400: oklch(0.68 0.02 55);
+  --umber-300: oklch(0.8 0.016 55);
+  --umber-200: oklch(0.9 0.012 55);
+  --umber-100: oklch(0.95 0.008 55);
+  --flame-700: oklch(0.32 0.07 68);
+  --flame-500: oklch(0.55 0.121 68);
+  --flame-400: oklch(0.68 0.149 68);
+  --flame-300: oklch(0.8 0.155 68);
+  --flame-200: oklch(0.9 0.073 68);
+  --ember-400: oklch(0.68 0.16 32);
+  --ember-300: oklch(0.8 0.115 32);
+  --ember-600: oklch(0.42 0.15 32);
+  --sky-100: oklch(0.95 0.015 235);
+  --sky-200: oklch(0.9 0.03 235);
+  --sky-300: oklch(0.8 0.045 235);
+  --sky-600: oklch(0.42 0.035 235);
+
+  /* Semantic roles: the dim room (default scheme). */
+  --background: var(--umber-950);
+  --surface: var(--umber-900);
+  --surface-raised: var(--umber-850);
+  --surface-hover: var(--umber-800);
+  --foreground: var(--umber-100);
+  --muted-foreground: var(--umber-300);
+  --subtle-foreground: var(--umber-400);
+  --primary: var(--flame-300);
+  --primary-hover: var(--flame-200);
+  --primary-foreground: var(--umber-900);
+  --selected: var(--flame-700);
+  --selected-foreground: var(--flame-200);
+  --ring: var(--flame-300);
+  --input: var(--umber-850);
+  --input-border: var(--umber-600);
+  --divider: oklch(0.95 0.008 55 / 0.12);
+  --destructive: var(--ember-300);
+  --scrim: oklch(0.13 0.012 55 / 0.72);
+  --ring-shadow: 0 0 0 1px oklch(0.95 0.008 55 / 0.1);
+  --lift-shadow: 0 0 0 1px oklch(0.95 0.008 55 / 0.08), 0 12px 32px -12px oklch(0.05 0.01 55 / 0.7);
+  --selection: oklch(0.8 0.155 68 / 0.35);
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-piping: 'Sacramento', cursive;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: clamp(2rem, 1.4rem + 3vw, 3rem);
+  --text-3xl: clamp(2.5rem, 1.6rem + 4.5vw, 4.25rem);
+
+  /* Space (4px grid) and radius (concentric: outer = inner + padding) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-control: 0.75rem;
+  --radius-pill: 999px;
+  --radius-panel: 1.25rem; /* control 0.75 + padding 0.5 */
+  --radius-sheet: 1.75rem; /* panel 1.25 + padding 0.5 */
+
+  /* Motion: ease-out family only */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 150ms;
+  --dur-fast: 150ms;
+  --dur-ui: 240ms;
+  --dur-enter: 300ms;
+
+  color-scheme: dark;
+  accent-color: var(--primary);
+  caret-color: var(--primary);
+  scrollbar-color: var(--umber-700) transparent;
+}
+
+/* Daylight: the dandelion's meadow. */
+[data-theme='day'] {
+  --background: var(--sky-100);
+  --surface: var(--sky-100);
+  --surface-raised: oklch(0.98 0.008 235);
+  --surface-hover: var(--sky-200);
+  --foreground: var(--umber-900);
+  --muted-foreground: var(--umber-700);
+  --subtle-foreground: var(--umber-600);
+  --primary: var(--umber-900);
+  --primary-hover: var(--umber-800);
+  --primary-foreground: var(--sky-100);
+  --selected: var(--sky-200);
+  --selected-foreground: var(--umber-900);
+  --ring: var(--umber-900);
+  --divider: oklch(0.16 0.014 55 / 0.14);
+  --scrim: oklch(0.95 0.015 235 / 0.78);
+  --ring-shadow: 0 0 0 1px oklch(0.16 0.014 55 / 0.1);
+  --lift-shadow: 0 0 0 1px oklch(0.16 0.014 55 / 0.08), 0 12px 32px -14px oklch(0.32 0.03 235 / 0.45);
+  --selection: oklch(0.42 0.035 235 / 0.25);
+  color-scheme: light;
+  scrollbar-color: var(--sky-300) transparent;
+}
