@@ -124,3 +124,26 @@ out a cake that way):
 5. −40 dBFS in a loud room is expected to fail (6 dB SNR); the product's
    answer there is the "Get a little closer" hint and hold-to-blow. Reported,
    not scored.
+
+## Addendum, Phase 2: the dandelion proxy (registered before scoring the test split)
+
+Tool: `tools/corpus/seed-proxy.ts`. Each scene is one real clip over a quiet
+or loud room after 1.5 s of silent calibration, run through the frozen v2
+detector and the dandelion's own seed rules (`src/dandelion/sim.ts`, 320
+seeds, phone wind). It counts the seeds released. Levels −16 dBFS (strong),
+−28 (moderate) and −40 (soft), the same clip at each level.
+
+Tuned on the tuning split only (`docs/results/seed-tune.md`). Frozen with
+this addendum.
+
+Targets for the test split, sustained close blows only (active span ≥ 1 s):
+
+- D1. Strong (−16, quiet): median share released ≥ 60%, and ≥ 50% in ≥ 80% of clips.
+- D2. Soft (−40, quiet): median share ≤ 15%, and ≤ 25% in ≥ 80% of clips.
+- D3. Same clip: strong minus soft ≥ 35 percentage points in ≥ 80% of pairs.
+- D4. Strong in the loud room (−16, loud): median share ≥ 50%.
+
+Reported, not gated: −28, far blows, Coswara breathing, and every must-not
+sound (any seed released is listed by category). A must-not sound can only
+release seeds after the detector has already accepted it as breath, so those
+results follow the detector's test round 2, which is frozen.
