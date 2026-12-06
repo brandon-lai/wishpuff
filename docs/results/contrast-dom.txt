@@ -1,0 +1,210 @@
+
+http://127.0.0.1:5394/ @1440: 2 text runs, 2 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  ok   15.65:1 (needs 4.5) #f3ede9 on #1c140f ×1  a#dandelion-link.btn "Blow a dandelion"
+  unmeasured: 5 (check by eye)
+    span.wordmark "Wishpuff": over an image or gradient (img.still)
+    h1.home__title "Blow out the candles on your phone.": over an image or gradient (img.still)
+    p.home__lede "Make a birthday cake for someone and sen": over an image or gradient (img.still)
+    p.fine.home__fine "Works in the browser on iPhone and Andro": over an image or gradient (img.still)
+    a "Privacy": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/ @768: 2 text runs, 2 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  ok   15.65:1 (needs 4.5) #f3ede9 on #1c140f ×1  a#dandelion-link.btn "Blow a dandelion"
+  unmeasured: 5 (check by eye)
+    span.wordmark "Wishpuff": over an image or gradient (img.still)
+    h1.home__title "Blow out the candles on your phone.": over an image or gradient (img.still)
+    p.home__lede "Make a birthday cake for someone and sen": over an image or gradient (img.still)
+    p.fine.home__fine "Works in the browser on iPhone and Andro": over an image or gradient (img.still)
+    a "Privacy": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/ @390: 2 text runs, 2 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  ok   15.65:1 (needs 4.5) #f3ede9 on #1c140f ×1  a#dandelion-link.btn "Blow a dandelion"
+  unmeasured: 5 (check by eye)
+    span.wordmark "Wishpuff": over an image or gradient (img.still)
+    h1.home__title "Blow out the candles on your phone.": over an image or gradient (img.still)
+    p.home__lede "Make a birthday cake for someone and sen": over an image or gradient (img.still)
+    p.fine.home__fine "Works in the browser on iPhone and Andro": over an image or gradient (img.still)
+    a "Privacy": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/make @1440: 22 text runs, 6 distinct pairs, 0 failing
+  lowest:
+  ok   9.44:1 (needs 4.5) #ffd6aa on #4a2b00 ×1  span.swatch__name "Vanilla"
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#get.btn.btn--primary "Get link"
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×6  p.make__lede "Send the link. They make a wish and blow"
+
+http://127.0.0.1:5394/make @768: 22 text runs, 6 distinct pairs, 0 failing
+  lowest:
+  ok   9.44:1 (needs 4.5) #ffd6aa on #4a2b00 ×1  span.swatch__name "Vanilla"
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#get.btn.btn--primary "Get link"
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×6  p.make__lede "Send the link. They make a wish and blow"
+
+http://127.0.0.1:5394/make @390: 22 text runs, 6 distinct pairs, 0 failing
+  lowest:
+  ok   9.44:1 (needs 4.5) #ffd6aa on #4a2b00 ×1  span.swatch__name "Vanilla"
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#get.btn.btn--primary "Get link"
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×6  p.make__lede "Send the link. They make a wish and blow"
+
+http://127.0.0.1:5394/privacy @1440: 20 text runs, 3 distinct pairs, 0 failing
+  lowest:
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×2  a "Home"
+  ok   17.37:1 (needs 3) #f3ede9 on #0b0604 ×5 [large]  a.wordmark "Wishpuff"
+  ok   17.37:1 (needs 4.5) #f3ede9 on #0b0604 ×13  p "Wishpuff uses your microphone to hear yo"
+
+http://127.0.0.1:5394/privacy @768: 20 text runs, 3 distinct pairs, 0 failing
+  lowest:
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×2  a "Home"
+  ok   17.37:1 (needs 3) #f3ede9 on #0b0604 ×5 [large]  a.wordmark "Wishpuff"
+  ok   17.37:1 (needs 4.5) #f3ede9 on #0b0604 ×13  p "Wishpuff uses your microphone to hear yo"
+
+http://127.0.0.1:5394/privacy @390: 20 text runs, 3 distinct pairs, 0 failing
+  lowest:
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×2  a "Home"
+  ok   17.37:1 (needs 3) #f3ede9 on #0b0604 ×5 [large]  a.wordmark "Wishpuff"
+  ok   17.37:1 (needs 4.5) #f3ede9 on #0b0604 ×13  p "Wishpuff uses your microphone to hear yo"
+
+http://127.0.0.1:5394/no-such-page @1440: 2 text runs, 2 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  ok   15.65:1 (needs 4.5) #f3ede9 on #1c140f ×1  a#dandelion-link.btn "Blow a dandelion"
+  unmeasured: 5 (check by eye)
+    span.wordmark "Wishpuff": over an image or gradient (img.still)
+    h1.home__title "Blow out the candles on your phone.": over an image or gradient (img.still)
+    p.home__lede "Make a birthday cake for someone and sen": over an image or gradient (img.still)
+    p.fine.home__fine "Works in the browser on iPhone and Andro": over an image or gradient (img.still)
+    a "Privacy": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/no-such-page @768: 2 text runs, 2 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  ok   15.65:1 (needs 4.5) #f3ede9 on #1c140f ×1  a#dandelion-link.btn "Blow a dandelion"
+  unmeasured: 5 (check by eye)
+    span.wordmark "Wishpuff": over an image or gradient (img.still)
+    h1.home__title "Blow out the candles on your phone.": over an image or gradient (img.still)
+    p.home__lede "Make a birthday cake for someone and sen": over an image or gradient (img.still)
+    p.fine.home__fine "Works in the browser on iPhone and Andro": over an image or gradient (img.still)
+    a "Privacy": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/no-such-page @390: 2 text runs, 2 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  ok   15.65:1 (needs 4.5) #f3ede9 on #1c140f ×1  a#dandelion-link.btn "Blow a dandelion"
+  unmeasured: 5 (check by eye)
+    span.wordmark "Wishpuff": over an image or gradient (img.still)
+    h1.home__title "Blow out the candles on your phone.": over an image or gradient (img.still)
+    p.home__lede "Make a birthday cake for someone and sen": over an image or gradient (img.still)
+    p.fine.home__fine "Works in the browser on iPhone and Andro": over an image or gradient (img.still)
+    a "Privacy": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/lab @1440: 5 text runs, 3 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#start.btn.btn--primary "Start the microphone"
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×3  p.lab__lede "The breath detector the cake and the dan"
+  ok   17.37:1 (needs 3) #f3ede9 on #0b0604 ×1 [large]  h1 "Wishpuff lab"
+
+http://127.0.0.1:5394/lab @768: 5 text runs, 3 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#start.btn.btn--primary "Start the microphone"
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×3  p.lab__lede "The breath detector the cake and the dan"
+  ok   17.37:1 (needs 3) #f3ede9 on #0b0604 ×1 [large]  h1 "Wishpuff lab"
+
+http://127.0.0.1:5394/lab @390: 5 text runs, 3 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#start.btn.btn--primary "Start the microphone"
+  ok   10.71:1 (needs 4.5) #c6bbb4 on #0b0604 ×3  p.lab__lede "The breath detector the cake and the dan"
+  ok   17.37:1 (needs 3) #f3ede9 on #0b0604 ×1 [large]  h1 "Wishpuff lab"
+
+http://127.0.0.1:5394/cake?to=Maya&age=8 @1440: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#start.btn.btn--primary "Start"
+  unmeasured: 6 (check by eye)
+    h1#title.visually-hidden "A birthday cake for Maya": over an image or gradient (img.still)
+    p.lede "Make a wish, then tap to start.": over an image or gradient (img.still)
+    p.fine "Wishpuff uses your mic to hear you blow.": over an image or gradient (img.still)
+    p#count.candles-left "For Maya · 8 of 8 candles still lit": over an image or gradient (img.still)
+    span "Audio never leaves your device.": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/cake?to=Maya&age=8 @768: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#start.btn.btn--primary "Start"
+  unmeasured: 6 (check by eye)
+    h1#title.visually-hidden "A birthday cake for Maya": over an image or gradient (img.still)
+    p.lede "Make a wish, then tap to start.": over an image or gradient (img.still)
+    p.fine "Wishpuff uses your mic to hear you blow.": over an image or gradient (img.still)
+    p#count.candles-left "For Maya · 8 of 8 candles still lit": over an image or gradient (img.still)
+    span "Audio never leaves your device.": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/cake?to=Maya&age=8 @390: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  button#start.btn.btn--primary "Start"
+  unmeasured: 6 (check by eye)
+    h1#title.visually-hidden "A birthday cake for Maya": over an image or gradient (img.still)
+    p.lede "Make a wish, then tap to start.": over an image or gradient (img.still)
+    p.fine "Wishpuff uses your mic to hear you blow.": over an image or gradient (img.still)
+    p#count.candles-left "For Maya · 8 of 8 candles still lit": over an image or gradient (img.still)
+    span "Audio never leaves your device.": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/cake?bad @1440: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  unmeasured: 5 (check by eye)
+    h1#title.visually-hidden "A birthday cake": over an image or gradient (canvas#stage.stage)
+    h2.title "This cake didn’t arrive in one piece.": over an image or gradient (canvas#stage.stage)
+    p.fine "The link may have been cut short. Ask wh": over an image or gradient (canvas#stage.stage)
+    span "Audio never leaves your device.": over an image or gradient (canvas#stage.stage)
+    a "Privacy": over an image or gradient (canvas#stage.stage)
+
+http://127.0.0.1:5394/cake?bad @768: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  unmeasured: 5 (check by eye)
+    h1#title.visually-hidden "A birthday cake": over an image or gradient (canvas#stage.stage)
+    h2.title "This cake didn’t arrive in one piece.": over an image or gradient (canvas#stage.stage)
+    p.fine "The link may have been cut short. Ask wh": over an image or gradient (canvas#stage.stage)
+    span "Audio never leaves your device.": over an image or gradient (canvas#stage.stage)
+    a "Privacy": over an image or gradient (canvas#stage.stage)
+
+http://127.0.0.1:5394/cake?bad @390: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   10.05:1 (needs 4.5) #120c08 on #fea83b ×1  a.btn.btn--primary "Make a cake"
+  unmeasured: 5 (check by eye)
+    h1#title.visually-hidden "A birthday cake": over an image or gradient (canvas#stage.stage)
+    h2.title "This cake didn’t arrive in one piece.": over an image or gradient (canvas#stage.stage)
+    p.fine "The link may have been cut short. Ask wh": over an image or gradient (canvas#stage.stage)
+    span "Audio never leaves your device.": over an image or gradient (canvas#stage.stage)
+    a "Privacy": over an image or gradient (canvas#stage.stage)
+
+http://127.0.0.1:5394/dandelion @1440: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   16.76:1 (needs 4.5) #e5f0f7 on #120c08 ×1  button#start.btn.btn--primary "Start"
+  unmeasured: 6 (check by eye)
+    h1.visually-hidden "A dandelion clock": over an image or gradient (img.still)
+    p.lede "Make a wish, then tap to start.": over an image or gradient (img.still)
+    p.fine "Wishpuff uses your mic to hear you blow.": over an image or gradient (img.still)
+    p#count.candles-left "320 of 320 seeds still on the head": over an image or gradient (img.still)
+    span "Audio never leaves your device.": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/dandelion @768: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   16.76:1 (needs 4.5) #e5f0f7 on #120c08 ×1  button#start.btn.btn--primary "Start"
+  unmeasured: 6 (check by eye)
+    h1.visually-hidden "A dandelion clock": over an image or gradient (img.still)
+    p.lede "Make a wish, then tap to start.": over an image or gradient (img.still)
+    p.fine "Wishpuff uses your mic to hear you blow.": over an image or gradient (img.still)
+    p#count.candles-left "320 of 320 seeds still on the head": over an image or gradient (img.still)
+    span "Audio never leaves your device.": over an image or gradient (img.still)
+
+http://127.0.0.1:5394/dandelion @390: 1 text runs, 1 distinct pairs, 0 failing
+  lowest:
+  ok   16.76:1 (needs 4.5) #e5f0f7 on #120c08 ×1  button#start.btn.btn--primary "Start"
+  unmeasured: 6 (check by eye)
+    h1.visually-hidden "A dandelion clock": over an image or gradient (img.still)
+    p.lede "Make a wish, then tap to start.": over an image or gradient (img.still)
+    p.fine "Wishpuff uses your mic to hear you blow.": over an image or gradient (img.still)
+    p#count.candles-left "320 of 320 seeds still on the head": over an image or gradient (img.still)
+    span "Audio never leaves your device.": over an image or gradient (img.still)

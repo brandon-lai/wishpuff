@@ -1,0 +1,20 @@
+[
+ {
+  "vibrateExists": true,
+  "state": "done",
+  "calls": [
+   {
+    "p": 80,
+    "lit": 0,
+    "t": 6203.199999988079
+   }
+  ],
+  "errors": []
+ },
+ {
+  "vibrateExists": false,
+  "state": "done",
+  "calls": [],
+  "errors": []
+ }
+]

@@ -283,6 +283,9 @@ export class DandelionScene {
   private running = false;
   private visible = true;
   private io: IntersectionObserver | null = null;
+  private ro: ResizeObserver | null = null;
+  private boxW = 0;
+  private boxH = 0;
   private watch: FrameWatch;
   private texture: THREE.Texture;
   private sunV = new THREE.Vector3();
@@ -394,6 +397,20 @@ export class DandelionScene {
     this.sunLight.position.copy(SUN).multiplyScalar(10);
     this.scene.add(this.sky, this.stem, lower, this.receptacle, this.beaks, this.achenes, this.pappus, this.hemi, this.sunLight);
     this.resize();
+    // iOS Safari resizes the canvas box (dvh, the toolbar settling) without a
+    // window resize event; a stale buffer then draws the scene squashed.
+    if ('ResizeObserver' in window) {
+      this.ro = new ResizeObserver(() => {
+        const w = this.canvas.clientWidth;
+        const h = this.canvas.clientHeight;
+        if (w === this.boxW && h === this.boxH) return;
+        this.boxW = w;
+        this.boxH = h;
+        this.resize();
+        if (!this.running) this.renderer.render(this.scene, this.camera);
+      });
+      this.ro.observe(this.canvas);
+    }
     if ('IntersectionObserver' in window) {
       this.io = new IntersectionObserver(([e]) => {
         this.visible = e.isIntersecting;
@@ -582,6 +599,7 @@ export class DandelionScene {
   dispose(): void {
     this.stop();
     this.io?.disconnect();
+    this.ro?.disconnect();
     this.texture.dispose();
     this.renderer.dispose();
   }

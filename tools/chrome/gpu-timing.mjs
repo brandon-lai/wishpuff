@@ -39,10 +39,10 @@ const measure = `(async () => {
     const h = sim.head();
     let k = 0;
     for (const s of sim.seeds) {
-      const r = 0.6 + ((k * 0.6180339) % 1) * 3.2;
+      const r = 0.5 + ((k * 0.6180339) % 1) * 1.6;
       s.state = 'free';
       s.freedAt = sim.t;
-      s.p = { x: h.x + s.dir.x * r, y: h.y + s.dir.y * r * 1.2 + 0.4, z: h.z + s.dir.z * r };
+      s.p = { x: h.x + s.dir.x * r, y: h.y + s.dir.y * r, z: h.z + s.dir.z * r };
       s.v = { x: 0, y: 0.05, z: 0 };
       k++;
     }

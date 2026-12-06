@@ -1,0 +1,288 @@
+{
+  "when": "2026-12-06T03:28:41.718Z",
+  "method": "scene.frame(1/60) + 1px readPixels, 180 frames after 30 warm-up; 3 runs per case",
+  "summary": [
+    {
+      "case": "cake, 100 year candles, mid-blow, 390x844 @3x",
+      "buffer": [
+        780,
+        1688
+      ],
+      "tier": "high",
+      "syncedMedianOf3": 1.199999988079071,
+      "syncedP95Max": 2.899999976158142,
+      "rafMedianOf3": 16.699999999999818,
+      "loads": [
+        "5.03 5.13 5.07",
+        "5.51 5.23 5.11",
+        "5.31 5.19 5.09"
+      ]
+    },
+    {
+      "case": "cake, 100 year candles, mid-blow, low tier, 390x844 @3x",
+      "buffer": [
+        487,
+        1055
+      ],
+      "tier": "low",
+      "syncedMedianOf3": 0.800000011920929,
+      "syncedP95Max": 2.199999988079071,
+      "rafMedianOf3": 16.699999999999818,
+      "loads": [
+        "5.12 5.15 5.08",
+        "4.79 5.08 5.06",
+        "4.89 5.10 5.06"
+      ]
+    },
+    {
+      "case": "dandelion, every seed in the air, 390x844 @3x",
+      "buffer": [
+        780,
+        1688
+      ],
+      "tier": "high",
+      "syncedMedianOf3": 1.0999999642372131,
+      "syncedP95Max": 3.5,
+      "rafMedianOf3": 16.699999999999818,
+      "loads": [
+        "4.58 5.03 5.04",
+        "5.17 5.14 5.08",
+        "5.16 5.14 5.08"
+      ]
+    },
+    {
+      "case": "dandelion, every seed in the air, low tier, 390x844 @3x",
+      "buffer": [
+        487,
+        1055
+      ],
+      "tier": "low",
+      "syncedMedianOf3": 0.6000000238418579,
+      "syncedP95Max": 2.100000023841858,
+      "rafMedianOf3": 16.699999999999818,
+      "loads": [
+        "4.97 5.10 5.07",
+        "4.89 5.08 5.06",
+        "4.98 5.10 5.06"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "case": "cake, 100 year candles, mid-blow, 390x844 @3x",
+      "run": 1,
+      "load": "5.03 5.13 5.07",
+      "buffer": [
+        780,
+        1688
+      ],
+      "tier": "high",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 1.2000000476837158,
+      "syncedP95": 1.699999988079071,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.700000000000273,
+      "candles": 100,
+      "inAir": null,
+      "seeds": null
+    },
+    {
+      "case": "cake, 100 year candles, mid-blow, 390x844 @3x",
+      "run": 2,
+      "load": "5.51 5.23 5.11",
+      "buffer": [
+        780,
+        1688
+      ],
+      "tier": "high",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 1.199999988079071,
+      "syncedP95": 2.399999976158142,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.799999999999727,
+      "candles": 100,
+      "inAir": null,
+      "seeds": null
+    },
+    {
+      "case": "cake, 100 year candles, mid-blow, 390x844 @3x",
+      "run": 3,
+      "load": "5.31 5.19 5.09",
+      "buffer": [
+        780,
+        1688
+      ],
+      "tier": "high",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 1.199999988079071,
+      "syncedP95": 2.899999976158142,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.700000000000728,
+      "candles": 100,
+      "inAir": null,
+      "seeds": null
+    },
+    {
+      "case": "cake, 100 year candles, mid-blow, low tier, 390x844 @3x",
+      "run": 1,
+      "load": "5.12 5.15 5.08",
+      "buffer": [
+        487,
+        1055
+      ],
+      "tier": "low",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 0.800000011920929,
+      "syncedP95": 2.199999988079071,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.700000000000273,
+      "candles": 100,
+      "inAir": null,
+      "seeds": null
+    },
+    {
+      "case": "cake, 100 year candles, mid-blow, low tier, 390x844 @3x",
+      "run": 2,
+      "load": "4.79 5.08 5.06",
+      "buffer": [
+        487,
+        1055
+      ],
+      "tier": "low",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 0.800000011920929,
+      "syncedP95": 2.100000023841858,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.700000000000728,
+      "candles": 100,
+      "inAir": null,
+      "seeds": null
+    },
+    {
+      "case": "cake, 100 year candles, mid-blow, low tier, 390x844 @3x",
+      "run": 3,
+      "load": "4.89 5.10 5.06",
+      "buffer": [
+        487,
+        1055
+      ],
+      "tier": "low",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 0.699999988079071,
+      "syncedP95": 2.199999988079071,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.700000000000728,
+      "candles": 100,
+      "inAir": null,
+      "seeds": null
+    },
+    {
+      "case": "dandelion, every seed in the air, 390x844 @3x",
+      "run": 1,
+      "load": "4.58 5.03 5.04",
+      "buffer": [
+        780,
+        1688
+      ],
+      "tier": "high",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 1.100000023841858,
+      "syncedP95": 3.5,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.800000000000182,
+      "candles": null,
+      "inAir": 310,
+      "seeds": 320
+    },
+    {
+      "case": "dandelion, every seed in the air, 390x844 @3x",
+      "run": 2,
+      "load": "5.17 5.14 5.08",
+      "buffer": [
+        780,
+        1688
+      ],
+      "tier": "high",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 1.0999999642372131,
+      "syncedP95": 2.599999964237213,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.799999999999955,
+      "candles": null,
+      "inAir": 310,
+      "seeds": 320
+    },
+    {
+      "case": "dandelion, every seed in the air, 390x844 @3x",
+      "run": 3,
+      "load": "5.16 5.14 5.08",
+      "buffer": [
+        780,
+        1688
+      ],
+      "tier": "high",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 1.0999999642372131,
+      "syncedP95": 2.800000011920929,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.799999999999727,
+      "candles": null,
+      "inAir": 309,
+      "seeds": 320
+    },
+    {
+      "case": "dandelion, every seed in the air, low tier, 390x844 @3x",
+      "run": 1,
+      "load": "4.97 5.10 5.07",
+      "buffer": [
+        487,
+        1055
+      ],
+      "tier": "low",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 0.7000000476837158,
+      "syncedP95": 0.800000011920929,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.700000000000273,
+      "candles": null,
+      "inAir": 175,
+      "seeds": 180
+    },
+    {
+      "case": "dandelion, every seed in the air, low tier, 390x844 @3x",
+      "run": 2,
+      "load": "4.89 5.08 5.06",
+      "buffer": [
+        487,
+        1055
+      ],
+      "tier": "low",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 0.6000000238418579,
+      "syncedP95": 2.100000023841858,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.700000000000728,
+      "candles": null,
+      "inAir": 175,
+      "seeds": 180
+    },
+    {
+      "case": "dandelion, every seed in the air, low tier, 390x844 @3x",
+      "run": 3,
+      "load": "4.98 5.10 5.06",
+      "buffer": [
+        487,
+        1055
+      ],
+      "tier": "low",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "syncedMedian": 0.6000000238418579,
+      "syncedP95": 2,
+      "rafMedian": 16.699999999999818,
+      "rafP95": 16.700000000000273,
+      "candles": null,
+      "inAir": 175,
+      "seeds": 180
+    }
+  ]
+}

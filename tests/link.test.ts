@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clean, decode, encode, NAME_MAX, NOTE_MAX, type Cake } from '../src/link.ts';
-import { cantHear, chromeIntent, detectPlatform, inHomeBrowser } from '../src/platform.ts';
+import { cantHear, chromeIntent, desktopHow, detectPlatform, inHomeBrowser } from '../src/platform.ts';
 
 function roundTrip(cake: Cake): Cake {
   const u = new URL(encode(cake), 'https://wishpuff.test');
@@ -102,5 +102,12 @@ describe('in-app browser screen', () => {
   it('never tells someone already in Safari to open Safari', () => {
     expect(inHomeBrowser(detectPlatform(nav(SAFARI)))).toBe(true);
     expect(inHomeBrowser(detectPlatform(nav(WKWEBVIEW)))).toBe(false);
+  });
+
+  it('never tells a desktop browser with the mic switched off to open itself', () => {
+    const firefox = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:159.0) Gecko/20100101 Firefox/159.0';
+    const desk = (ua: string) => detectPlatform({ userAgent: ua, maxTouchPoints: 0 } as unknown as Navigator);
+    expect(desktopHow(desk(firefox), 'cake')).toBe('Firefox isn’t letting this page use the microphone. Check its site settings, then reload.');
+    expect(desktopHow(desk('SomeKiosk/1.0'), 'page')).toBe('Open this page in Chrome, Safari, Firefox or Edge to use the mic.');
   });
 });

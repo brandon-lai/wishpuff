@@ -96,6 +96,9 @@ export class CakeScene {
   private visible = true;
   private watch: FrameWatch;
   private io: IntersectionObserver | null = null;
+  private ro: ResizeObserver | null = null;
+  private boxW = 0;
+  private boxH = 0;
   private textures: THREE.Texture[] = [];
   private seed: number;
   /** Wind felt by the smoke this frame (smoothed). */
@@ -124,6 +127,20 @@ export class CakeScene {
     this.sun.position.set(-2.5, 5, 3);
     this.build();
     this.resize();
+    // iOS Safari resizes the canvas box (dvh, the toolbar settling) without a
+    // window resize event; a stale buffer then draws the scene squashed.
+    if ('ResizeObserver' in window) {
+      this.ro = new ResizeObserver(() => {
+        const w = this.canvas.clientWidth;
+        const h = this.canvas.clientHeight;
+        if (w === this.boxW && h === this.boxH) return;
+        this.boxW = w;
+        this.boxH = h;
+        this.resize();
+        if (!this.running) this.renderer.render(this.scene, this.camera);
+      });
+      this.ro.observe(this.canvas);
+    }
     if ('IntersectionObserver' in window) {
       this.io = new IntersectionObserver(([e]) => {
         this.visible = e.isIntersecting;
@@ -442,6 +459,7 @@ export class CakeScene {
   dispose(): void {
     this.stop();
     this.io?.disconnect();
+    this.ro?.disconnect();
     this.disposeGroup();
     this.smoke.dispose();
     for (const t of this.textures) t.dispose();

@@ -87,3 +87,13 @@ export function cantHear(p: Platform): string {
 export function inHomeBrowser(p: Platform): boolean {
   return !p.inApp && ((p.ios && p.browser === 'Safari') || (p.android && p.browser === 'Chrome'));
 }
+
+/**
+ * The how-to line on a desktop "can't hear you" screen. A named browser that
+ * isn't an app's webview has mic support, so if the API is missing a setting
+ * or policy turned it off; listing that same browser would be a dead end.
+ */
+export function desktopHow(p: Platform, what: 'cake' | 'page'): string {
+  if (p.inApp || p.browser === 'Unknown') return `Open this ${what} in Chrome, Safari, Firefox or Edge to use the mic.`;
+  return `${p.browser} isn’t letting this page use the microphone. Check its site settings, then reload.`;
+}

@@ -6,7 +6,7 @@
 import '../styles/base.css';
 import '../styles/scene.css';
 import { decode, type Cake } from '../link.ts';
-import { detectPlatform, chromeIntent, cantHear, inHomeBrowser } from '../platform.ts';
+import { detectPlatform, chromeIntent, cantHear, desktopHow, inHomeBrowser } from '../platform.ts';
 import { startMic, unlockAudio, type MicHandle } from '../mic.ts';
 import { CakeScene, hasWebGL } from '../scene/cake-scene.ts';
 import { CandleSim, layout } from './sim.ts';
@@ -351,7 +351,7 @@ function toInApp(why: string): void {
     $('inapp-how').textContent = 'Open this cake in Safari: tap the ··· or share button, then Open in Safari.';
   } else {
     $('inapp-title').textContent = cantHear(platform);
-    $('inapp-how').textContent = 'Open this cake in Chrome, Safari, Firefox or Edge to use the mic.';
+    $('inapp-how').textContent = desktopHow(platform, 'cake');
   }
   show('inapp');
 }

@@ -56,6 +56,43 @@ async function shot(b, name, extra = {}) {
   const state = await b.evaluate(`(window.__cake && __cake.state) || (window.__dandelion && __dandelion.state) || location.pathname`).catch(() => null);
   log.push({ width, name, state, ...extra.note });
   console.log(width, name, state, extra.note ? JSON.stringify(extra.note) : '');
+  if (process.env.CONTRAST && !extra.full) await textBackdrop(b, `${dir}/${name}`);
+}
+
+// For text drawn over the canvas, which contrast.mjs can't measure: list every
+// visible text run with its colour, then capture the same frame with all text
+// made transparent, so tools/chrome/canvas-contrast.py can read the pixels
+// actually behind each run.
+const COLLECT = `(() => {
+  const out = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const t = n.textContent.trim();
+    if (!t) continue;
+    const el = n.parentElement;
+    if (!el || el.closest('[hidden], .visually-hidden, [aria-hidden="true"]')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    let op = 1;
+    for (let e = el; e; e = e.parentElement) op *= parseFloat(getComputedStyle(e).opacity);
+    if (op < 0.05) continue;
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    const rects = [...r.getClientRects()].filter((q) => q.width > 1 && q.height > 1 && q.bottom > 0 && q.top < innerHeight).map((q) => [q.left, q.top, q.width, q.height]);
+    if (!rects.length) continue;
+    const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight, 10);
+    out.push({ text: t.slice(0, 48), tag: el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : ''), color: cs.color, opacity: op, large: size >= 24 || (size >= 18.66 && weight >= 700), rects });
+  }
+  return { dpr: devicePixelRatio, runs: out };
+})()`;
+
+async function textBackdrop(b, path) {
+  const runs = await b.evaluate(COLLECT);
+  await b.evaluate(`(() => { const s = document.createElement('style'); s.id = '__hide'; s.textContent = '*, *::before, *::after { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; -webkit-text-fill-color: transparent !important; transition: none !important; }'; document.head.append(s); return 1; })()`);
+  await sleep(60);
+  await b.shot(`${path}.bg.png`, false);
+  await b.evaluate(`(document.getElementById('__hide').remove(), 1)`);
+  writeFileSync(`${path}.text.json`, JSON.stringify(runs));
 }
 
 const SCENARIOS = {

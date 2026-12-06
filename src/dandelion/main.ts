@@ -6,7 +6,7 @@
  */
 import '../styles/base.css';
 import '../styles/scene.css';
-import { detectPlatform, chromeIntent, cantHear, inHomeBrowser } from '../platform.ts';
+import { detectPlatform, chromeIntent, cantHear, desktopHow, inHomeBrowser } from '../platform.ts';
 import { startMic, unlockAudio, type MicHandle } from '../mic.ts';
 import { DandelionScene } from '../scene/dandelion-scene.ts';
 import { hasWebGL } from '../scene/cake-scene.ts';
@@ -268,7 +268,7 @@ function toInApp(why: string): void {
   } else if (platform.ios) {
     $('inapp-how').textContent = 'Open this page in Safari: tap the ··· or share button, then Open in Safari.';
   } else {
-    $('inapp-how').textContent = 'Open this page in Chrome, Safari, Firefox or Edge to use the mic.';
+    $('inapp-how').textContent = desktopHow(platform, 'page');
   }
   show('inapp');
 }
