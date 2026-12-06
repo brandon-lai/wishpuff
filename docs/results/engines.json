@@ -1,0 +1,73 @@
+{
+ "firefox": {
+  "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:159.0) Gecko/20100101 Firefox/159.0",
+  "info": {
+   "label": "Default Audio Device",
+   "sampleRate": 48000,
+   "settings": {
+    "autoGainControl": false,
+    "channelCount": 1,
+    "deviceId": "lA8W/YOS4aZ4q1XlqQ4K9N66bD5pRriAe5XlhSRI6bQ=",
+    "echoCancellation": false,
+    "groupId": "uNZF4aDa1J/eaFvsWFts3d0QrwOZEsKiTbBOPGskYeo=",
+    "noiseSuppression": false
+   },
+   "requested": {
+    "echoCancellation": false,
+    "noiseSuppression": false,
+    "autoGainControl": false,
+    "channelCount": 1
+   },
+   "audioSession": "not supported",
+   "baseLatency": 0
+  },
+  "supported": {
+   "autoGainControl": true,
+   "browserWindow": true,
+   "channelCount": true,
+   "deviceId": true,
+   "echoCancellation": true,
+   "facingMode": true,
+   "frameRate": true,
+   "groupId": true,
+   "height": true,
+   "mediaSource": true,
+   "noiseSuppression": true,
+   "resizeMode": true,
+   "scrollWithPage": true,
+   "viewportHeight": true,
+   "viewportOffsetX": true,
+   "viewportOffsetY": true,
+   "viewportWidth": true,
+   "width": true
+  },
+  "last": {
+   "state": "idle",
+   "wind": 0,
+   "floorDb": -51.24190361927026
+  }
+ },
+ "webkit": {
+  "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+  "supported": {
+   "aspectRatio": true,
+   "backgroundBlur": true,
+   "deviceId": true,
+   "displaySurface": true,
+   "echoCancellation": true,
+   "facingMode": true,
+   "frameRate": true,
+   "groupId": true,
+   "height": true,
+   "powerEfficient": true,
+   "sampleRate": true,
+   "sampleSize": true,
+   "torch": true,
+   "volume": true,
+   "whiteBalanceMode": true,
+   "width": true,
+   "zoom": true
+  },
+  "audioSession": true
+ }
+}

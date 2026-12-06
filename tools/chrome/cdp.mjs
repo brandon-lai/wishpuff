@@ -32,7 +32,12 @@ export async function launch(opts = {}) {
   args.push('--use-fake-device-for-media-stream');
   if (opts.deny) args.push('--deny-permission-prompts');
   else args.push('--use-fake-ui-for-media-stream');
-  if (opts.audio) args.push(`--use-file-for-fake-audio-capture=${opts.audio}${opts.loop ? '' : '%noloop'}`);
+  if (opts.audio) {
+    args.push(`--use-file-for-fake-audio-capture=${opts.audio}${opts.loop ? '' : '%noloop'}`);
+    // On macOS the sandboxed out-of-process audio service cannot open the
+    // file and the fake device delivers digital silence; run it in-process.
+    args.push('--disable-features=AudioServiceOutOfProcess');
+  }
   if (opts.extraArgs) args.push(...opts.extraArgs);
   args.push('about:blank');
   const chrome = spawn(CHROME, args, { stdio: 'ignore' });

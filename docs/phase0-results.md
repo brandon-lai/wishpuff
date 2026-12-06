@@ -209,3 +209,12 @@ Full table: [results/feedback.md](results/feedback.md). App sounds are synthesis
 
 - **Scripted:** 108 runs mixing whoosh, room tone and chime into quiet and loud test-split rooms at −36, −24 and −12 dBFS (a strong corpus blow is −16), plain, through the phone chain and through a clipping "speaker". No onset at all, so no candle.
 - **Loop:** 80 runs where a real test-split blow starts it and every onset (or wind > 0.1) fires another whoosh 80 ms later. No run had more late onsets than the same blow with the whoosh off. The first pass flagged one clip (fs720066) as looping at every level; the whoosh-off control showed those late onsets are the recording's own trailing breaths, so the control was added to the rule.
+
+## Browser path and engines
+
+Full write-up: [results/browser-path.md](results/browser-path.md).
+
+- **Same numbers in the browser.** Twelve test-split scenes through Chrome's fake microphone into the real /lab match the Node harness within the stated tolerance (lowDb 1.5 dB median / 4 dB p90, flatness 0.06 / 0.16, peak wind ±0.03, same outcome per scene).
+- **Harness fix found on the way.** On macOS the sandboxed audio service cannot read the fake-capture file and Chrome delivers digital silence with the correct "Fake" label; tools/chrome/cdp.mjs now runs the audio service in-process whenever a file is given. Any earlier "silent" fake-mic run would have been meaningless; none was used as evidence.
+- **Chrome with its own processing on:** every blow survives; AGC inflates soft blows (0.33 → 0.83); voice categories stay clean; handling noise gets pumped (tap onsets 2 → 9).
+- **Firefox** honours all three flags off. **WebKit** cannot be asked to turn off noise suppression or auto gain (no such constraints), which is why the iPhone is the platform to test first on /lab.
