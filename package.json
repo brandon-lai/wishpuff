@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
+    "satori": "0.64.3",
     "three": "0.187.0"
   },
   "devDependencies": {
