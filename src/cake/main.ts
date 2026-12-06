@@ -6,7 +6,7 @@
 import '../styles/base.css';
 import '../styles/scene.css';
 import { decode, type Cake } from '../link.ts';
-import { detectPlatform, chromeIntent } from '../platform.ts';
+import { detectPlatform, chromeIntent, cantHear, inHomeBrowser } from '../platform.ts';
 import { startMic, unlockAudio, type MicHandle } from '../mic.ts';
 import { CakeScene, hasWebGL } from '../scene/cake-scene.ts';
 import { CandleSim, layout } from './sim.ts';
@@ -276,7 +276,10 @@ async function begin(): Promise<void> {
   });
   if (typeof result === 'string') {
     log('mic', result);
-    if (result === 'unsupported' || (result === 'blocked' && (platform.inApp || platform.ios))) return toInApp(result);
+    // Only a known in-app browser gets "open it elsewhere": Safari itself also
+    // refuses without a prompt when the site's mic is set to Deny, and telling
+    // someone already in Safari to open Safari is a dead end.
+    if ((result === 'unsupported' && !inHomeBrowser(platform)) || (result === 'blocked' && platform.inApp)) return toInApp(result);
     return toHold(result);
   }
   mic = result;
@@ -305,6 +308,7 @@ const HOLD_COPY: Record<string, [string, string]> = {
   denied: ['No mic? Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
   blocked: ['The mic is blocked. Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
   nomic: ['No microphone found. Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
+  unsupported: ['This browser can’t use the mic. Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
   error: ['The mic didn’t start. Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
   choice: ['Press and hold anywhere to blow.', 'The longer you hold, the harder you blow.'],
 };
@@ -319,8 +323,9 @@ function toHold(why: keyof typeof HOLD_COPY | string): void {
   stopMic();
   const [a, b] = HOLD_COPY[why] ?? HOLD_COPY.choice;
   $('hold-why').textContent = a;
-  $('hold-detail').textContent = b;
-  $('retry').hidden = why === 'nomic' && !navigator.mediaDevices;
+  $('hold-detail').textContent =
+    why === 'blocked' && platform.ios ? 'Opened this from an app? Open it in Safari to use the mic.' : b;
+  $('retry').hidden = !navigator.mediaDevices;
   show('hold');
   stage.live = true;
   if (!startedAt) startedAt = performance.now();
@@ -329,18 +334,17 @@ function toHold(why: keyof typeof HOLD_COPY | string): void {
 function toInApp(why: string): void {
   track('in_app_browser');
   log('inapp', why);
-  const app = platform.inApp;
   if (platform.android) {
-    $('inapp-title').textContent = app ? `${app} can’t hear you blow.` : 'This browser can’t hear you blow.';
+    $('inapp-title').textContent = cantHear(platform);
     $('inapp-how').textContent = 'Open this cake in Chrome to use the mic.';
     const a = $<HTMLAnchorElement>('open-chrome');
     a.href = chromeIntent(location.href);
     a.hidden = false;
   } else if (platform.ios) {
-    $('inapp-title').textContent = app ? `${app} can’t hear you blow.` : 'This browser can’t hear you blow.';
+    $('inapp-title').textContent = cantHear(platform);
     $('inapp-how').textContent = 'Open this cake in Safari: tap the ··· or share button, then Open in Safari.';
   } else {
-    $('inapp-title').textContent = 'This browser can’t hear you blow.';
+    $('inapp-title').textContent = cantHear(platform);
     $('inapp-how').textContent = 'Open this cake in Chrome, Safari, Firefox or Edge to use the mic.';
   }
   show('inapp');

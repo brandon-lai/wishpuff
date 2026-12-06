@@ -1,0 +1,448 @@
+{
+  "base": "http://127.0.0.1:5394",
+  "timed": [
+    {
+      "rep": 0,
+      "loadedMs": 182,
+      "totalMs": 653,
+      "share": {
+        "data": {
+          "title": "A birthday cake for Maya",
+          "text": "Happy birthday, Maya! Make a wish, then blow on your phone.",
+          "url": "http://127.0.0.1:5394/cake?to=Maya&age=8&icing=lemon#note=Make+it+a+big+one%21"
+        },
+        "active": true,
+        "t": 649.1999999880791
+      }
+    },
+    {
+      "rep": 1,
+      "loadedMs": 87,
+      "totalMs": 563,
+      "share": {
+        "data": {
+          "title": "A birthday cake for Maya",
+          "text": "Happy birthday, Maya! Make a wish, then blow on your phone.",
+          "url": "http://127.0.0.1:5394/cake?to=Maya&age=8&icing=lemon#note=Make+it+a+big+one%21"
+        },
+        "active": true,
+        "t": 560.1999999880791
+      }
+    },
+    {
+      "rep": 2,
+      "loadedMs": 77,
+      "totalMs": 553,
+      "share": {
+        "data": {
+          "title": "A birthday cake for Maya",
+          "text": "Happy birthday, Maya! Make a wish, then blow on your phone.",
+          "url": "http://127.0.0.1:5394/cake?to=Maya&age=8&icing=lemon#note=Make+it+a+big+one%21"
+        },
+        "active": true,
+        "t": 550
+      }
+    }
+  ],
+  "share": {
+    "data": {
+      "title": "A birthday cake for Maya",
+      "text": "Happy birthday, Maya! Make a wish, then blow on your phone.",
+      "url": "http://127.0.0.1:5394/cake?to=Maya&age=8&icing=lemon#note=Make+it+a+big+one%21"
+    },
+    "active": true,
+    "t": 649.1999999880791
+  },
+  "copyFallback": {
+    "sentVisible": true,
+    "title": "Link copied",
+    "how": "Paste it in a message to them.",
+    "link": "http://127.0.0.1:5394/cake?to=Sam&age=30#note=Hi",
+    "clipboard": "http://127.0.0.1:5394/cake?to=Sam&age=30#note=Hi"
+  },
+  "roundTrips": [
+    {
+      "label": "accented",
+      "name": "Zoë Ångström-Núñez",
+      "age": 30,
+      "note": "Joyeux anniversaire, chérie !",
+      "typed": {
+        "name": "Zoë Ångström-Núñez",
+        "note": "Joyeux anniversaire, chérie !"
+      },
+      "url": "http://127.0.0.1:5394/cake?to=Zo%C3%AB+%C3%85ngstr%C3%B6m-N%C3%BA%C3%B1ez&age=30#note=Joyeux+anniversaire%2C+ch%C3%A9rie+%21",
+      "recipient": {
+        "title": "A birthday cake for Zoë Ångström-Núñez",
+        "wish": "Happy birthday, Zoë Ångström-Núñez",
+        "wishHtml": "Happy birthday, Zoë Ångström-Núñez",
+        "note": "Joyeux anniversaire, chérie !",
+        "noteLinks": 0,
+        "total": 30,
+        "broken": false
+      }
+    },
+    {
+      "label": "emoji",
+      "name": "👩🏽‍🚀 Ada",
+      "age": 8,
+      "note": "Blast off 🚀🎂",
+      "typed": {
+        "name": "👩🏽‍🚀 Ada",
+        "note": "Blast off 🚀🎂"
+      },
+      "url": "http://127.0.0.1:5394/cake?to=%F0%9F%91%A9%F0%9F%8F%BD%E2%80%8D%F0%9F%9A%80+Ada&age=8#note=Blast+off+%F0%9F%9A%80%F0%9F%8E%82",
+      "recipient": {
+        "title": "A birthday cake for 👩🏽‍🚀 Ada",
+        "wish": "Happy birthday, 👩🏽‍🚀 Ada",
+        "wishHtml": "Happy birthday, 👩🏽‍🚀 Ada",
+        "note": "Blast off 🚀🎂",
+        "noteLinks": 0,
+        "total": 8,
+        "broken": false
+      }
+    },
+    {
+      "label": "arabic",
+      "name": "نور الهدى",
+      "age": 25,
+      "note": "عيد ميلاد سعيد",
+      "typed": {
+        "name": "نور الهدى",
+        "note": "عيد ميلاد سعيد"
+      },
+      "url": "http://127.0.0.1:5394/cake?to=%D9%86%D9%88%D8%B1+%D8%A7%D9%84%D9%87%D8%AF%D9%89&age=25#note=%D8%B9%D9%8A%D8%AF+%D9%85%D9%8A%D9%84%D8%A7%D8%AF+%D8%B3%D8%B9%D9%8A%D8%AF",
+      "recipient": {
+        "title": "A birthday cake for نور الهدى",
+        "wish": "Happy birthday, نور الهدى",
+        "wishHtml": "Happy birthday, نور الهدى",
+        "note": "عيد ميلاد سعيد",
+        "noteLinks": 0,
+        "total": 25,
+        "broken": false
+      }
+    },
+    {
+      "label": "hebrew",
+      "name": "שירה",
+      "age": 40,
+      "note": "מזל טוב!",
+      "typed": {
+        "name": "שירה",
+        "note": "מזל טוב!"
+      },
+      "url": "http://127.0.0.1:5394/cake?to=%D7%A9%D7%99%D7%A8%D7%94&age=40#note=%D7%9E%D7%96%D7%9C+%D7%98%D7%95%D7%91%21",
+      "recipient": {
+        "title": "A birthday cake for שירה",
+        "wish": "Happy birthday, שירה",
+        "wishHtml": "Happy birthday, שירה",
+        "note": "מזל טוב!",
+        "noteLinks": 0,
+        "total": 2,
+        "broken": false
+      }
+    },
+    {
+      "label": "cjk",
+      "name": "王小明",
+      "age": 1,
+      "note": "生日快乐",
+      "typed": {
+        "name": "王小明",
+        "note": "生日快乐"
+      },
+      "url": "http://127.0.0.1:5394/cake?to=%E7%8E%8B%E5%B0%8F%E6%98%8E&age=1#note=%E7%94%9F%E6%97%A5%E5%BF%AB%E4%B9%90",
+      "recipient": {
+        "title": "A birthday cake for 王小明",
+        "wish": "Happy birthday, 王小明",
+        "wishHtml": "Happy birthday, 王小明",
+        "note": "生日快乐",
+        "noteLinks": 0,
+        "total": 1,
+        "broken": false
+      }
+    },
+    {
+      "label": "japanese+korean",
+      "name": "さくら 김민지",
+      "age": 99,
+      "note": "お誕生日おめでとう 생일 축하해",
+      "typed": {
+        "name": "さくら 김민지",
+        "note": "お誕生日おめでとう 생일 축하해"
+      },
+      "url": "http://127.0.0.1:5394/cake?to=%E3%81%95%E3%81%8F%E3%82%89+%EA%B9%80%EB%AF%BC%EC%A7%80&age=99#note=%E3%81%8A%E8%AA%95%E7%94%9F%E6%97%A5%E3%81%8A%E3%82%81%E3%81%A7%E3%81%A8%E3%81%86+%EC%83%9D%EC%9D%BC+%EC%B6%95%ED%95%98%ED%95%B4",
+      "recipient": {
+        "title": "A birthday cake for さくら 김민지",
+        "wish": "Happy birthday, さくら 김민지",
+        "wishHtml": "Happy birthday, さくら 김민지",
+        "note": "お誕生日おめでとう 생일 축하해",
+        "noteLinks": 0,
+        "total": 2,
+        "broken": false
+      }
+    },
+    {
+      "label": "message at cap",
+      "name": "Sam",
+      "age": 30,
+      "note": "Wishing you the happiest of birthdays — may this year bring you calm mornings, loud laughter, good friends and a cake as big as this one. Love!!Wishing you the happiest of birthdays — may this year bring you calm mornings, loud laughter, good friends and a cake as big as this one. Love!!",
+      "typed": {
+        "name": "Sam",
+        "note": "Wishing you the happiest of birthdays — may this year bring you calm mornings, loud laughter, good friends and a cake as big as this one. Lo"
+      },
+      "url": "http://127.0.0.1:5394/cake?to=Sam&age=30#note=Wishing+you+the+happiest+of+birthdays+%E2%80%94+may+this+year+bring+you+calm+mornings%2C+loud+laughter%2C+good+friends+and+a+cake+as+big+as+this+one.+Lo",
+      "recipient": {
+        "title": "A birthday cake for Sam",
+        "wish": "Happy birthday, Sam",
+        "wishHtml": "Happy birthday, Sam",
+        "note": "Wishing you the happiest of birthdays — may this year bring you calm mornings, loud laughter, good friends and a cake as big as this one. Lo",
+        "noteLinks": 0,
+        "total": 30,
+        "broken": false
+      }
+    },
+    {
+      "label": "html in name and url in note",
+      "name": "<img src=x onerror=alert(1)>",
+      "age": 12,
+      "note": "see https://evil.example/x <b>bold</b>",
+      "typed": {
+        "name": "<img src=x onerror=alert(1)>",
+        "note": "see https://evil.example/x <b>bold</b>"
+      },
+      "url": "http://127.0.0.1:5394/cake?to=%3Cimg+src%3Dx+onerror%3Dalert%281%29%3E&age=12#note=see+https%3A%2F%2Fevil.example%2Fx+%3Cb%3Ebold%3C%2Fb%3E",
+      "recipient": {
+        "title": "A birthday cake for <img src=x onerror=alert(1)>",
+        "wish": "Happy birthday, <img src=x onerror=alert(1)>",
+        "wishHtml": "Happy birthday, &lt;img src=x onerror=alert(1)&gt;",
+        "note": "see https://evil.example/x <b>bold</b>",
+        "noteLinks": 0,
+        "total": 12,
+        "broken": false
+      }
+    },
+    {
+      "label": "age 1",
+      "name": "Bo",
+      "age": 1,
+      "note": "",
+      "typed": {
+        "name": "Bo",
+        "note": ""
+      },
+      "url": "http://127.0.0.1:5394/cake?to=Bo&age=1",
+      "recipient": {
+        "title": "A birthday cake for Bo",
+        "wish": "Happy birthday, Bo",
+        "wishHtml": "Happy birthday, Bo",
+        "note": "",
+        "noteLinks": 0,
+        "total": 1,
+        "broken": false
+      }
+    },
+    {
+      "label": "age 100 year candles",
+      "name": "Gran",
+      "age": 100,
+      "candles": "year",
+      "note": "",
+      "typed": {
+        "name": "Gran",
+        "note": ""
+      },
+      "url": "http://127.0.0.1:5394/cake?to=Gran&age=100&candles=year",
+      "recipient": {
+        "title": "A birthday cake for Gran",
+        "wish": "Happy birthday, Gran",
+        "wishHtml": "Happy birthday, Gran",
+        "note": "",
+        "noteLinks": 0,
+        "total": 100,
+        "broken": false
+      }
+    },
+    {
+      "label": "age 101",
+      "name": "Great Gran",
+      "age": 101,
+      "note": "",
+      "typed": {
+        "name": "Great Gran",
+        "note": ""
+      },
+      "url": "http://127.0.0.1:5394/cake?to=Great+Gran&age=101",
+      "recipient": {
+        "title": "A birthday cake for Great Gran",
+        "wish": "Happy birthday, Great Gran",
+        "wishHtml": "Happy birthday, Great Gran",
+        "note": "",
+        "noteLinks": 0,
+        "total": 3,
+        "broken": false
+      }
+    },
+    {
+      "label": "age 120",
+      "name": "Jeanne",
+      "age": 120,
+      "note": "",
+      "typed": {
+        "name": "Jeanne",
+        "note": ""
+      },
+      "url": "http://127.0.0.1:5394/cake?to=Jeanne&age=120",
+      "recipient": {
+        "title": "A birthday cake for Jeanne",
+        "wish": "Happy birthday, Jeanne",
+        "wishHtml": "Happy birthday, Jeanne",
+        "note": "",
+        "noteLinks": 0,
+        "total": 3,
+        "broken": false
+      }
+    },
+    {
+      "label": "name over cap",
+      "name": "Bartholomew Maximilian Fitzgerald-Montgomery III",
+      "age": 50,
+      "note": "",
+      "typed": {
+        "name": "Bartholomew Maximilian Fitzgeral",
+        "note": ""
+      },
+      "url": "http://127.0.0.1:5394/cake?to=Bartholomew+Maximilian+Fitzgeral&age=50",
+      "recipient": {
+        "title": "A birthday cake for Bartholomew Maximilian Fitzgeral",
+        "wish": "Happy birthday, Bartholomew Maximilian Fitzgeral",
+        "wishHtml": "Happy birthday, Bartholomew Maximilian Fitzgeral",
+        "note": "",
+        "noteLinks": 0,
+        "total": 2,
+        "broken": false
+      }
+    }
+  ],
+  "errorState": {
+    "focused": "name",
+    "nameErr": "Add their name. It’s piped on the cake.",
+    "ageErr": "Use a whole number from 1 to 120.",
+    "nameInvalid": "true",
+    "shares": 0
+  },
+  "sharedRecipient": {
+    "title": "A birthday cake for Maya",
+    "wish": "Happy birthday, Maya",
+    "wishHtml": "Happy birthday, Maya",
+    "note": "Make it a big one!",
+    "noteLinks": 0,
+    "total": 8,
+    "broken": false
+  },
+  "crafted": [
+    {
+      "label": "truncated",
+      "url": "http://127.0.0.1:5394/cake?to=Ma",
+      "recipient": {
+        "title": "A birthday cake for Ma",
+        "wish": "Happy birthday, Ma",
+        "wishHtml": "Happy birthday, Ma",
+        "note": "",
+        "noteLinks": 0,
+        "total": 1,
+        "broken": false
+      }
+    },
+    {
+      "label": "no params",
+      "url": "http://127.0.0.1:5394/cake",
+      "recipient": {
+        "title": "A birthday cake",
+        "wish": "Happy birthday",
+        "wishHtml": "Happy birthday",
+        "note": "",
+        "noteLinks": 0,
+        "total": 0,
+        "broken": true
+      }
+    },
+    {
+      "label": "bad escape",
+      "url": "http://127.0.0.1:5394/cake?to=%E0%A4%A&age=8",
+      "recipient": {
+        "title": "A birthday cake for %A",
+        "wish": "Happy birthday, %A",
+        "wishHtml": "Happy birthday, %A",
+        "note": "",
+        "noteLinks": 0,
+        "total": 8,
+        "broken": false
+      }
+    },
+    {
+      "label": "age -5",
+      "url": "http://127.0.0.1:5394/cake?to=Neg&age=-5",
+      "recipient": {
+        "title": "A birthday cake for Neg",
+        "wish": "Happy birthday, Neg",
+        "wishHtml": "Happy birthday, Neg",
+        "note": "",
+        "noteLinks": 0,
+        "total": 1,
+        "broken": false
+      }
+    },
+    {
+      "label": "age 9999",
+      "url": "http://127.0.0.1:5394/cake?to=Big&age=9999",
+      "recipient": {
+        "title": "A birthday cake for Big",
+        "wish": "Happy birthday, Big",
+        "wishHtml": "Happy birthday, Big",
+        "note": "",
+        "noteLinks": 0,
+        "total": 3,
+        "broken": false
+      }
+    },
+    {
+      "label": "age abc",
+      "url": "http://127.0.0.1:5394/cake?to=Abc&age=abc",
+      "recipient": {
+        "title": "A birthday cake for Abc",
+        "wish": "Happy birthday, Abc",
+        "wishHtml": "Happy birthday, Abc",
+        "note": "",
+        "noteLinks": 0,
+        "total": 1,
+        "broken": false
+      }
+    },
+    {
+      "label": "huge name",
+      "url": "http://127.0.0.1:5394/cake?to=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "recipient": {
+        "title": "A birthday cake for AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "wish": "Happy birthday, AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "wishHtml": "Happy birthday, AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "note": "",
+        "noteLinks": 0,
+        "total": 8,
+        "broken": false
+      }
+    },
+    {
+      "label": "script note",
+      "url": "http://127.0.0.1:5394/cake?to=X&age=8#note=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+      "recipient": {
+        "title": "A birthday cake for X",
+        "wish": "Happy birthday, X",
+        "wishHtml": "Happy birthday, X",
+        "note": "<script>alert(1)</script>",
+        "noteLinks": 0,
+        "total": 8,
+        "broken": false
+      }
+    }
+  ]
+}

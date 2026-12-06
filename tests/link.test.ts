@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clean, decode, encode, NAME_MAX, NOTE_MAX, type Cake } from '../src/link.ts';
+import { cantHear, chromeIntent, detectPlatform, inHomeBrowser } from '../src/platform.ts';
 
 function roundTrip(cake: Cake): Cake {
   const u = new URL(encode(cake), 'https://wishpuff.test');
@@ -31,6 +32,19 @@ describe('cake link', () => {
     }
     expect(roundTrip({ ...base, age: 100, candles: 'year' }).candles).toBe('year');
     expect(roundTrip({ ...base, icing: 'pistachio' }).icing).toBe('pistachio');
+  });
+
+  it('keeps the message when Android hands the cake to Chrome', () => {
+    const page = 'https://wishpuff.test' + encode({ ...base, name: 'Zoë', note: 'Make a wish #1 & more' });
+    const intent = chromeIntent(page);
+    // Android's Intent.parseUri splits at the last '#', and the data URI
+    // keeps everything before it; the scheme swaps intent: for https:.
+    const cut = intent.lastIndexOf('#');
+    expect(intent.startsWith('#Intent;', cut)).toBe(true);
+    const opened = new URL('https:' + intent.slice('intent:'.length, cut));
+    expect(opened.href).toBe(new URL(page).href);
+    const d = decode(opened.search, opened.hash);
+    expect(d.ok && d.cake.note).toBe('Make a wish #1 & more');
   });
 
   it('keeps the message out of the part a server sees', () => {
@@ -72,5 +86,21 @@ describe('cake link', () => {
     const c = clean(fam.repeat(40), NAME_MAX);
     expect(Array.from(new Intl.Segmenter().segment(c)).length).toBe(NAME_MAX);
     expect(c.endsWith(fam)).toBe(true);
+  });
+});
+
+describe('in-app browser screen', () => {
+  const nav = (userAgent: string) => ({ userAgent, maxTouchPoints: 5 }) as unknown as Navigator;
+  const SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+  const WKWEBVIEW = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83';
+
+  it('starts the sentence with a capital for an unnamed web view', () => {
+    expect(cantHear(detectPlatform(nav(WKWEBVIEW)))).toBe('This app can’t hear you blow.');
+    expect(cantHear(detectPlatform(nav(`${WKWEBVIEW} Instagram 357.0`)))).toBe('Instagram can’t hear you blow.');
+  });
+
+  it('never tells someone already in Safari to open Safari', () => {
+    expect(inHomeBrowser(detectPlatform(nav(SAFARI)))).toBe(true);
+    expect(inHomeBrowser(detectPlatform(nav(WKWEBVIEW)))).toBe(false);
   });
 });

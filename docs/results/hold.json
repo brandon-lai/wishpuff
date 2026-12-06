@@ -1,0 +1,180 @@
+[
+ {
+  "mic": "denied",
+  "input": "touch",
+  "age": 8,
+  "candles": "year",
+  "screen": {
+   "state": "hold",
+   "why": "The mic is blocked. Press and hold anywhere to blow.",
+   "retryShown": true
+  },
+  "tabsToHoldBtn": null,
+  "holds": 1,
+  "seconds": 3.4,
+  "state": "done",
+  "lit": 0,
+  "total": 8,
+  "allOutMs": {
+   "ms": 1437.0999999642372
+  }
+ },
+ {
+  "mic": "denied",
+  "input": "mouse",
+  "age": 8,
+  "candles": "year",
+  "screen": {
+   "state": "hold",
+   "why": "The mic is blocked. Press and hold anywhere to blow.",
+   "retryShown": true
+  },
+  "tabsToHoldBtn": null,
+  "holds": 1,
+  "seconds": 3.3,
+  "state": "done",
+  "lit": 0,
+  "total": 8,
+  "allOutMs": {
+   "ms": 1457.0999999642372
+  }
+ },
+ {
+  "mic": "denied",
+  "input": "keyboard",
+  "age": 8,
+  "candles": "year",
+  "screen": {
+   "state": "hold",
+   "why": "The mic is blocked. Press and hold anywhere to blow.",
+   "retryShown": true
+  },
+  "tabsToHoldBtn": 1,
+  "holds": 1,
+  "seconds": 3.3,
+  "state": "done",
+  "lit": 0,
+  "total": 8,
+  "allOutMs": {
+   "ms": 1369.699999988079
+  }
+ },
+ {
+  "mic": "nomic",
+  "input": "touch",
+  "age": 8,
+  "candles": "year",
+  "screen": {
+   "state": "hold",
+   "why": "No microphone found. Press and hold anywhere to blow.",
+   "retryShown": true
+  },
+  "tabsToHoldBtn": null,
+  "holds": 1,
+  "seconds": 3.4,
+  "state": "done",
+  "lit": 0,
+  "total": 8,
+  "allOutMs": {
+   "ms": 1443.0999999642372
+  }
+ },
+ {
+  "mic": "nomic",
+  "input": "mouse",
+  "age": 8,
+  "candles": "year",
+  "screen": {
+   "state": "hold",
+   "why": "No microphone found. Press and hold anywhere to blow.",
+   "retryShown": true
+  },
+  "tabsToHoldBtn": null,
+  "holds": 1,
+  "seconds": 3.3,
+  "state": "done",
+  "lit": 0,
+  "total": 8,
+  "allOutMs": {
+   "ms": 1470.199999988079
+  }
+ },
+ {
+  "mic": "nomic",
+  "input": "keyboard",
+  "age": 8,
+  "candles": "year",
+  "screen": {
+   "state": "hold",
+   "why": "No microphone found. Press and hold anywhere to blow.",
+   "retryShown": true
+  },
+  "tabsToHoldBtn": 1,
+  "holds": 1,
+  "seconds": 3.3,
+  "state": "done",
+  "lit": 0,
+  "total": 8,
+  "allOutMs": {
+   "ms": 1437.199999988079
+  }
+ },
+ {
+  "mic": "nomic",
+  "input": "keyboard",
+  "age": 30,
+  "candles": "year",
+  "screen": {
+   "state": "hold",
+   "why": "No microphone found. Press and hold anywhere to blow.",
+   "retryShown": true
+  },
+  "tabsToHoldBtn": 1,
+  "holds": 1,
+  "seconds": 3.5,
+  "state": "done",
+  "lit": 0,
+  "total": 30,
+  "allOutMs": {
+   "ms": 1622.3999999761581
+  }
+ },
+ {
+  "mic": "nomic",
+  "input": "keyboard",
+  "age": 80,
+  "candles": "year",
+  "screen": {
+   "state": "hold",
+   "why": "No microphone found. Press and hold anywhere to blow.",
+   "retryShown": true
+  },
+  "tabsToHoldBtn": 1,
+  "holds": 1,
+  "seconds": 3.5,
+  "state": "done",
+  "lit": 0,
+  "total": 80,
+  "allOutMs": {
+   "ms": 1640.199999988079
+  }
+ },
+ {
+  "retry": "nomic",
+  "before": "hold",
+  "state": "blow",
+  "mics": [
+   "nomic",
+   "Fake Default Audio Input"
+  ]
+ },
+ {
+  "retry": "denied",
+  "before": "hold",
+  "state": "hold",
+  "mics": [
+   "blocked",
+   "blocked"
+  ]
+ }
+]

@@ -63,8 +63,27 @@ export function detectPlatform(nav: Navigator = navigator): Platform {
   };
 }
 
-/** A link that asks Android to open this page in Chrome. */
+/**
+ * A link that asks Android to open this page in Chrome. The page's own
+ * fragment (a cake's #note=) is kept: Android's Intent.parseUri splits at the
+ * last '#', so everything before "#Intent;" stays in the data URI, and the
+ * note's own '#' characters are already percent-encoded.
+ */
 export function chromeIntent(url: string): string {
   const u = new URL(url);
-  return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+  return `intent://${u.host}${u.pathname}${u.search}${u.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+}
+
+/** "Instagram can't hear you blow." / "This app …" / "This browser …" */
+export function cantHear(p: Platform): string {
+  const who = !p.inApp ? 'This browser' : p.inApp === 'an app' ? 'This app' : p.inApp;
+  return `${who} can’t hear you blow.`;
+}
+
+/**
+ * Already in the browser we would send them to (Safari on iOS, Chrome on
+ * Android), so "open this in Safari" would be a dead end.
+ */
+export function inHomeBrowser(p: Platform): boolean {
+  return !p.inApp && ((p.ios && p.browser === 'Safari') || (p.android && p.browser === 'Chrome'));
 }

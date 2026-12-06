@@ -1,0 +1,116 @@
+{
+  "ending": [
+    {
+      "reduced": false,
+      "outs": 7,
+      "smokeFromFirstOutS": 3.72,
+      "smokeAfterLastOutS": 3.17,
+      "peakSmoke": 248,
+      "darkBeatS": 1.2,
+      "darkAttrS": 1.85,
+      "messageAfterLightsUpS": 0.64,
+      "roomRampS": 1.13,
+      "state": "done",
+      "announced": "Happy birthday, Sam. Have a lovely day",
+      "wish": "Happy birthday, Sam",
+      "note": "Have a lovely day"
+    },
+    {
+      "reduced": true,
+      "outs": 7,
+      "smokeFromFirstOutS": 3.8,
+      "smokeAfterLastOutS": 3.2,
+      "peakSmoke": 248,
+      "darkBeatS": 1.2,
+      "darkAttrS": 2.22,
+      "messageAfterLightsUpS": 1.01,
+      "roomRampS": 1.75,
+      "state": "done",
+      "announced": "Happy birthday, Sam. Have a lovely day",
+      "wish": "Happy birthday, Sam",
+      "note": "Have a lovely day"
+    }
+  ],
+  "inapp": [
+    {
+      "label": "instagram-ios",
+      "behaviour": "blocked",
+      "state": "inapp",
+      "title": "Instagram can’t hear you blow.",
+      "how": "Open this cake in Safari: tap the ··· or share button, then Open in Safari.",
+      "chrome": null,
+      "holdWhy": "Press and hold anywhere to blow.",
+      "holdDetail": "The longer you hold, the harder you blow."
+    },
+    {
+      "label": "instagram-ios",
+      "behaviour": "no-mediaDevices",
+      "state": "inapp",
+      "title": "Instagram can’t hear you blow.",
+      "how": "Open this cake in Safari: tap the ··· or share button, then Open in Safari.",
+      "chrome": null,
+      "holdWhy": "Press and hold anywhere to blow.",
+      "holdDetail": "The longer you hold, the harder you blow."
+    },
+    {
+      "label": "instagram-android",
+      "behaviour": "blocked",
+      "state": "inapp",
+      "title": "Instagram can’t hear you blow.",
+      "how": "Open this cake in Chrome to use the mic.",
+      "chrome": "intent://127.0.0.1:5394/cake?to=Maya&age=8&icing=lemon#note=See+you+soon#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=http%3A%2F%2F127.0.0.1%3A5394%2Fcake%3Fto%3DMaya%26age%3D8%26icing%3Dlemon%23note%3DSee%2Byou%2Bsoon;end",
+      "holdWhy": "Press and hold anywhere to blow.",
+      "holdDetail": "The longer you hold, the harder you blow."
+    },
+    {
+      "label": "instagram-android",
+      "behaviour": "no-mediaDevices",
+      "state": "inapp",
+      "title": "Instagram can’t hear you blow.",
+      "how": "Open this cake in Chrome to use the mic.",
+      "chrome": "intent://127.0.0.1:5394/cake?to=Maya&age=8&icing=lemon#note=See+you+soon#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=http%3A%2F%2F127.0.0.1%3A5394%2Fcake%3Fto%3DMaya%26age%3D8%26icing%3Dlemon%23note%3DSee%2Byou%2Bsoon;end",
+      "holdWhy": "Press and hold anywhere to blow.",
+      "holdDetail": "The longer you hold, the harder you blow."
+    },
+    {
+      "label": "wkwebview-ios",
+      "behaviour": "blocked",
+      "state": "inapp",
+      "title": "This app can’t hear you blow.",
+      "how": "Open this cake in Safari: tap the ··· or share button, then Open in Safari.",
+      "chrome": null,
+      "holdWhy": "Press and hold anywhere to blow.",
+      "holdDetail": "The longer you hold, the harder you blow."
+    },
+    {
+      "label": "wkwebview-ios",
+      "behaviour": "no-mediaDevices",
+      "state": "inapp",
+      "title": "This app can’t hear you blow.",
+      "how": "Open this cake in Safari: tap the ··· or share button, then Open in Safari.",
+      "chrome": null,
+      "holdWhy": "Press and hold anywhere to blow.",
+      "holdDetail": "The longer you hold, the harder you blow."
+    },
+    {
+      "label": "safari-ios",
+      "behaviour": "blocked",
+      "state": "hold",
+      "title": "This app can’t hear you blow.",
+      "how": "Open this page in your browser to use the mic.",
+      "chrome": null,
+      "holdWhy": "The mic is blocked. Press and hold anywhere to blow.",
+      "holdDetail": "Opened this from an app? Open it in Safari to use the mic."
+    },
+    {
+      "label": "safari-ios",
+      "behaviour": "no-mediaDevices",
+      "state": "hold",
+      "title": "This app can’t hear you blow.",
+      "how": "Open this page in your browser to use the mic.",
+      "chrome": null,
+      "holdWhy": "This browser can’t use the mic. Press and hold anywhere to blow.",
+      "holdDetail": "The longer you hold, the harder you blow."
+    }
+  ]
+}

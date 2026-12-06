@@ -6,7 +6,7 @@
  */
 import '../styles/base.css';
 import '../styles/scene.css';
-import { detectPlatform, chromeIntent } from '../platform.ts';
+import { detectPlatform, chromeIntent, cantHear, inHomeBrowser } from '../platform.ts';
 import { startMic, unlockAudio, type MicHandle } from '../mic.ts';
 import { DandelionScene } from '../scene/dandelion-scene.ts';
 import { hasWebGL } from '../scene/cake-scene.ts';
@@ -208,7 +208,9 @@ async function begin(): Promise<void> {
   });
   if (typeof result === 'string') {
     log('mic', result);
-    if (result === 'unsupported' || (result === 'blocked' && (platform.inApp || platform.ios))) return toInApp(result);
+    // Only a known in-app browser gets "open it elsewhere"; Safari itself also
+    // refuses without a prompt when the site's mic is set to Deny.
+    if ((result === 'unsupported' && !inHomeBrowser(platform)) || (result === 'blocked' && platform.inApp)) return toInApp(result);
     return toHold(result);
   }
   mic = result;
@@ -235,6 +237,7 @@ const HOLD_COPY: Record<string, string> = {
   denied: 'No mic? Press and hold anywhere to blow.',
   blocked: 'The mic is blocked. Press and hold anywhere to blow.',
   nomic: 'No microphone found. Press and hold anywhere to blow.',
+  unsupported: 'This browser can’t use the mic. Press and hold anywhere to blow.',
   error: 'The mic didn’t start. Press and hold anywhere to blow.',
   choice: 'Press and hold anywhere to blow.',
 };
@@ -244,8 +247,11 @@ function toHold(why: string): void {
   track('fallback_used');
   mode = 'hold';
   stopMic();
-  $('hold-why').textContent = HOLD_COPY[why] ?? HOLD_COPY.choice;
-  $('retry').hidden = why === 'nomic' && !navigator.mediaDevices;
+  $('hold-why').textContent =
+    why === 'blocked' && platform.ios
+      ? 'The mic is blocked. Opened this from an app? Open it in Safari, or press and hold anywhere to blow.'
+      : (HOLD_COPY[why] ?? HOLD_COPY.choice);
+  $('retry').hidden = !navigator.mediaDevices;
   show('hold');
   stage.live = true;
 }
@@ -253,8 +259,7 @@ function toHold(why: string): void {
 function toInApp(why: string): void {
   track('in_app_browser');
   log('inapp', why);
-  const app = platform.inApp;
-  $('inapp-title').textContent = app ? `${app} can’t hear you blow.` : 'This browser can’t hear you blow.';
+  $('inapp-title').textContent = cantHear(platform);
   if (platform.android) {
     $('inapp-how').textContent = 'Open this page in Chrome to use the mic.';
     const a = $<HTMLAnchorElement>('open-chrome');

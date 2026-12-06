@@ -3,16 +3,16 @@
 // The page's own detector, meter and candle rules decide; this only reads
 // window.__cake (state, events, candle out-times; never audio).
 //
-//   node tools/chrome/cake-browser.mjs <base-url> <attempts-dir> <out.json> [ages=1,8,30,80n] [--par 3]
+//   node tools/chrome/cake-browser.mjs <base-url> <attempts-dir> <out.json> [ages=1,8,30,80n] [--par 3] [--reps 1] [--limit 30]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './cdp.mjs';
 
 const argv = process.argv.slice(2);
 const par = Number(argv[argv.indexOf('--par') + 1] || 3);
-const [base, dir, out, agesArg] = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--par' && argv[i - 1] !== '--reps');
+const [base, dir, out, agesArg] = argv.filter((a, i) => !a.startsWith('--') && !['--par', '--reps', '--limit'].includes(argv[i - 1]));
 const ages = (agesArg ?? '1,8,30,80n').split(',');
 const attempts = JSON.parse(readFileSync(`${dir}/index.json`, 'utf8'));
-const LIMIT_S = 30;
+const LIMIT_S = Number(argv.includes('--limit') ? argv[argv.indexOf('--limit') + 1] : 30);
 const reps = Number(argv.includes('--reps') ? argv[argv.indexOf('--reps') + 1] : 1);
 
 const jobs = [];
@@ -62,7 +62,9 @@ async function one({ a, age, rep }) {
     const breathsNeeded = wavS === null ? null : Math.max(1, Math.floor((wavS - a.leadS) / cyc) + 1);
     const fromFirstBreathS = wavS === null ? null : wavS - a.leadS;
     const fromTapS = allOut ? (allOut.t - tapT) / 1000 : null;
-    return { rep, clip: a.clip, level: a.level, bed: a.bed, age, label, breathsNeeded, fromFirstBreathS, fromTapS, total: s.total, lit: s.lit, doneS, onsets, frontFirst, state: s.state };
+    // Each candle-out event on the WAV's own clock, for scenes where something else plays before the blow.
+    const outsWav = s.events.filter((e) => e.type === 'out').map((e) => [+((e.t - micEv.t) / 1000).toFixed(2), e.detail.indices.length]);
+    return { rep, clip: a.clip, outsWav, pre: a.pre ?? null, level: a.level, bed: a.bed, age, label, breathsNeeded, fromFirstBreathS, fromTapS, total: s.total, lit: s.lit, doneS, onsets, frontFirst, state: s.state };
   } finally {
     await b.close();
   }
