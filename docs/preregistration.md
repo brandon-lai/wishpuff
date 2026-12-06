@@ -96,3 +96,31 @@ of any length on every non-blow clip, with its clip and time.
 - Levels are estimates, not measurements of any one phone.
 - No clip in the corpus was recorded with the app's own sound playing; the self-feedback test mixes the app's
   synthesised output into scenes separately (see the report).
+
+## Addendum, Phase 1: the cake proxy (registered before scoring the test split)
+
+Tool: `tools/corpus/cake-proxy.ts`. Each attempt chains one real blow clip
+(blow, 1.1 s breath in, blow again) over a quiet or loud room for up to 30 s
+after 1.5 s of silent calibration, runs the frozen v2 detector and the cake's
+own candle rules (`src/cake/sim.ts`, `src/detector/meter.ts`), and records
+the time to the last flame and the breaths used. Ages 1, 8, 30 and 80 (year
+candles) and 80 (number candles).
+
+Tuned on the tuning split only, and only `REACH_FALLOFF` (how fast wind fades
+across the cake from the nearest lit candle). Swept 0.8, 1.2, 1.7 and 2.5;
+chose 1.0: age 80 lands in a median of 2–3 breaths, close to the age-1
+ceiling, while the front candles still clearly go first. The meter constants
+stay as registered, because they define a false trigger.
+
+Targets for the test split, sustained blow clips only (active span ≥ 1 s;
+sub-second "puff" sound effects are reported separately because nobody blows
+out a cake that way):
+
+1. −16 dBFS (a strong blow, phone held normally), quiet room: ≥ 80% of
+   attempts finish within 15 s at every age.
+2. −28 dBFS (a moderate blow), quiet room: ≥ 60% within 15 s at every age.
+3. Loud room (−46 dBFS bed) at −16 dBFS: ≥ 60% within 15 s.
+4. Candles nearer the bottom of the screen go out first in ≥ 95% of attempts.
+5. −40 dBFS in a loud room is expected to fail (6 dB SNR); the product's
+   answer there is the "Get a little closer" hint and hold-to-blow. Reported,
+   not scored.
