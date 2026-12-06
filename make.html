@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0604" />
+    <title>Make a birthday cake · Wishpuff</title>
+    <meta name="description" content="Make a birthday cake for a friend and send them the link. They make a wish and blow on their phone to put the candles out." />
+    <meta property="og:site_name" content="Wishpuff" />
+    <meta property="og:title" content="Make a birthday cake they can blow out" />
+    <meta property="og:description" content="Send a friend a cake. They blow on their phone, and the candles go out." />
+    <meta property="og:image" content="https://wishpuff.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A birthday cake with lit candles in a dark room." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/sacramento.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="make-page">
+    <header class="site-head">
+      <a class="wordmark" href="/">Wishpuff</a>
+    </header>
+    <main class="make">
+      <div class="preview" aria-hidden="true">
+        <canvas class="preview__canvas" id="preview"></canvas>
+        <img class="preview__still" id="still" src="/stills/cake-preview.webp" alt="" hidden />
+      </div>
+
+      <form class="make__form" id="form" novalidate>
+        <h1 class="make__title">Make a birthday cake</h1>
+        <p class="make__lede">Send the link. They make a wish and blow on their phone to put the candles out.</p>
+
+        <div class="field">
+          <label for="name">Their name</label>
+          <input id="name" name="name" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" required aria-describedby="name-err" />
+          <p class="field__error" id="name-err" hidden></p>
+        </div>
+
+        <div class="field field--age">
+          <label for="age">Age they’re turning</label>
+          <input id="age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" required aria-describedby="age-err" />
+          <p class="field__error" id="age-err" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="note">A message <span class="optional">(optional)</span></label>
+          <textarea id="note" name="note" rows="3" enterkeyhint="done" aria-describedby="note-count"></textarea>
+          <p class="field__hint" id="note-count" aria-live="polite">Shown after they blow the candles out.</p>
+        </div>
+
+        <fieldset class="field swatches">
+          <legend>Icing</legend>
+          <div class="swatches__row" id="icings"></div>
+        </fieldset>
+
+        <fieldset class="field choice">
+          <legend>Candles</legend>
+          <label class="choice__opt"><input type="radio" name="candles" value="year" checked /> <span>One for every year</span></label>
+          <label class="choice__opt"><input type="radio" name="candles" value="number" /> <span>Number candles</span></label>
+          <p class="field__hint" id="candles-hint" hidden></p>
+        </fieldset>
+
+        <div class="make__go">
+          <button class="btn btn--primary btn--wide" id="get" type="submit">Get link</button>
+          <p class="field__hint">No account. The cake lives in the link; nothing is stored.</p>
+        </div>
+
+        <section class="sent" id="sent" hidden aria-labelledby="sent-title" tabindex="-1">
+          <h2 class="sent__title" id="sent-title">Link copied</h2>
+          <p class="field__hint" id="sent-how">Paste it in a message to them.</p>
+          <div class="sent__row">
+            <label class="visually-hidden" for="link">Link to the cake</label>
+            <input id="link" type="text" readonly />
+            <button class="btn" id="copy" type="button">Copy</button>
+          </div>
+          <a class="sent__open" id="open" href="/">Open the cake yourself</a>
+        </section>
+      </form>
+    </main>
+    <footer class="site-foot">
+      <span>Wishpuff never records audio.</span>
+      <a href="/privacy">Privacy</a>
+    </footer>
+    <script type="module" src="/src/make/main.ts"></script>
+  </body>
+</html>

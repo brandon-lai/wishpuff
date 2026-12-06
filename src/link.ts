@@ -53,7 +53,8 @@ export function graphemes(s: string): string[] {
 export function clean(raw: string, max: number, multiline = false): string {
   let s = raw.normalize('NFC');
   s = s.replace(/[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/g, '');
-  s = s.replace(/[\u200B\u2060\uFEFF]/g, '');
+  // U+FFFD is what a link cut mid-character decodes to; drop it rather than show it.
+  s = s.replace(/[\u200B\u2060\uFEFF\uFFFD]/g, '');
   s = multiline ? s.replace(/\r\n?/g, '\n') : s.replace(/[\r\n\t]+/g, ' ');
   // eslint-disable-next-line no-control-regex
   s = s.replace(multiline ? /[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g : /[\u0000-\u001F\u007F-\u009F]/g, '');

@@ -63,7 +63,7 @@ describe('cake link', () => {
     expect(decode('', '')).toEqual({ ok: false, reason: 'missing' });
     expect(decode('?to=%20%20', '')).toEqual({ ok: false, reason: 'bad-name' });
     const cut = decode('?to=Ma%E2%80&age=3', '#note=hi%2');
-    expect(cut.ok).toBe(true);
+    expect(cut.ok && cut.cake.name).toBe('Ma');
     expect(decode('?to=%', '#%%%').ok).toBe(true);
   });
 

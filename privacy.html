@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0604" />
+    <title>Privacy · Wishpuff</title>
+    <meta name="description" content="Wishpuff listens for wind on your mic, on your device. No audio is recorded, stored or sent." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body class="read-page">
+    <header class="site-head"><a class="wordmark" href="/">Wishpuff</a></header>
+    <main class="read">
+      <h1>Privacy</h1>
+      <p>Wishpuff uses your microphone to hear you blow. It never records you.</p>
+
+      <h2>What happens to the sound</h2>
+      <p>Your browser turns the mic’s sound into a list of loudness numbers, one per pitch band, about 60 times a second. Wishpuff reads three things from each list (how loud the low end is, how noisy it is, and how much more low than high there is), decides whether that looks like breath, and then throws the numbers away.</p>
+      <p>All of this happens on your phone or computer. No audio and no numbers read from it are stored, and none of it is sent anywhere. The mic switches off when the candles are out, or when you leave the page.</p>
+
+      <h2>What’s in a cake link</h2>
+      <p>A cake lives entirely in its link: the name, the age, the icing, the candle style and the message. There’s no database and nothing is saved on our side.</p>
+      <ul>
+        <li>The name, age, icing and candles are in the part of the link that reaches the server, so they can appear in the host’s request logs, and the name is shown in the link’s preview image.</li>
+        <li>The message sits after the <code>#</code>, which browsers never send to a server. It stays between you and the person you send it to, and it’s never in the preview image.</li>
+      </ul>
+
+      <h2>What else we keep</h2>
+      <p>Nothing. There are no accounts, no cookies, no analytics and no third-party scripts. The site is static files plus one small function that draws link previews.</p>
+
+      <p class="fine">Hosted on Vercel, which keeps standard request logs (the page address and time) for a short while.</p>
+    </main>
+    <footer class="site-foot"><a href="/">Home</a><a href="/make">Make a cake</a></footer>
+    <script type="module" src="/src/pages.ts"></script>
+  </body>
+</html>

@@ -166,7 +166,8 @@ function updateCount(): void {
   const total = stage.sim.candles.length;
   // The count only shows where there's no picture to count from.
   count.hidden = !(stage instanceof StillStage) || state === 'done';
-  count.textContent = `${lit} of ${total} ${total === 1 ? 'candle' : 'candles'} still lit`;
+  // No piped name on a still, so the line carries it.
+  count.textContent = `For ${cake.name} · ${lit} of ${total} ${total === 1 ? 'candle' : 'candles'} still lit`;
 }
 updateCount();
 

@@ -3,11 +3,42 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Wishpuff</title>
+    <meta name="theme-color" content="#0b0604" />
+    <title>Wishpuff · Blow out the candles on your phone</title>
+    <meta name="description" content="Make a birthday cake for someone and send the link. They make a wish, blow on their phone, and the candles go out. No app, no account." />
+    <meta property="og:site_name" content="Wishpuff" />
+    <meta property="og:title" content="Wishpuff · Blow out the candles on your phone" />
+    <meta property="og:description" content="Make a birthday cake for someone and send the link. They blow on their phone, and the candles go out." />
+    <meta property="og:image" content="https://wishpuff.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A birthday cake with lit candles in a dark room." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
   </head>
-  <body>
-    <main class="soon"><h1>Wishpuff</h1><p>Blow out birthday candles on your phone. Coming soon.</p></main>
-    <script type="module">import './src/styles/base.css';</script>
+  <body class="scene-page home-page">
+    <canvas class="stage" id="stage" aria-hidden="true"></canvas>
+    <picture class="still" id="still" hidden>
+      <source media="(orientation: portrait)" srcset="/stills/cake-home-p.webp" />
+      <img class="still" src="/stills/cake-home-l.webp" alt="" />
+    </picture>
+    <header class="home-head">
+      <span class="wordmark">Wishpuff</span>
+    </header>
+    <main class="layer home">
+      <h1 class="home__title">Blow out the candles on your phone.</h1>
+      <p class="home__lede">Make a birthday cake for someone and send them the link. They make a wish, blow on their phone, and the candles go out.</p>
+      <div class="actions home__actions">
+        <a class="btn btn--primary btn--wide" href="/make">Make a cake</a>
+        <a class="btn" href="/dandelion" id="dandelion-link" hidden>Blow a dandelion</a>
+      </div>
+      <p class="fine home__fine">Works in the browser on iPhone and Android. No app, no account, and the mic’s audio never leaves your phone.</p>
+    </main>
+    <footer class="scene-foot">
+      <a href="/privacy">Privacy</a>
+    </footer>
+    <script type="module" src="/src/home/main.ts"></script>
   </body>
 </html>

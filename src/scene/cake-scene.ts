@@ -182,7 +182,7 @@ export class CakeScene {
 
     const plate = new THREE.Mesh(
       new THREE.CylinderGeometry(1.34, 1.26, PLATE_H, 96).translate(0, PLATE_H / 2, 0),
-      new THREE.MeshStandardMaterial({ color: '#e1ddd7', roughness: 0.25, metalness: 0 }),
+      new THREE.MeshStandardMaterial({ color: '#d9d3cb', roughness: 0.5, metalness: 0 }),
     );
     this.cakeGroup.add(plate);
 
@@ -297,17 +297,26 @@ export class CakeScene {
     const t = Math.tan(THREE.MathUtils.degToRad(vfov / 2));
     // Fit 1.62 units of half-width (the plate plus breathing room) and
     // 1.25 of half-height (the cake plus its tallest flames).
-    const halfW = this.framing === 'preview' ? 1.5 : 1.42;
-    const halfH = this.framing === 'preview' ? 1.12 : 1.3;
+    const home = this.framing === 'home';
+    const halfW = this.framing === 'preview' ? 1.5 : home ? (aspect < 0.8 ? 1.8 : 1.75) : 1.42;
+    const halfH = this.framing === 'preview' ? 1.12 : home ? 1.75 : 1.3;
     const d = Math.max(halfW / (t * aspect), halfH / t);
-    const elev = THREE.MathUtils.degToRad(this.framing === 'home' ? 26 : 32);
+    const elev = THREE.MathUtils.degToRad(home ? 26 : 32);
     const target = new THREE.Vector3(0, TOP * 0.72, 0);
     this.camera.position.set(0, target.y + Math.sin(elev) * d, Math.cos(elev) * d);
     this.camera.lookAt(target);
-    // Portrait recipient: sit the cake in the upper middle, leaving the lower
-    // part of the screen for the prompt.
-    const shift = this.framing === 'recipient' && aspect < 0.8 ? 0.07 : this.framing === 'home' && aspect < 0.8 ? 0.06 : 0;
-    if (shift) this.camera.setViewOffset(w, h, 0, h * shift, w, h);
+    // Fog follows the camera so a far portrait framing isn't washed out.
+    const fog = this.scene.fog as THREE.Fog;
+    fog.near = d + 2;
+    fog.far = d + 12;
+    // Leave room for the words: on portrait the recipient's cake sits in the
+    // upper middle above the prompt, and the home cake higher still above the
+    // headline; on a wide screen the home cake moves right of the text column.
+    let dx = 0;
+    let dy = 0;
+    if (aspect < 0.8) dy = this.framing === 'recipient' ? 0.07 : home ? 0.26 : 0;
+    else if (home && aspect > 1.1) dx = -0.2;
+    if (dx || dy) this.camera.setViewOffset(w, h, w * dx, h * dy, w, h);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     const pxPerUnit = (h * this.quality.dpr) / (2 * t);
@@ -391,8 +400,8 @@ export class CakeScene {
     // A number candle is a big block of wax with a broad flame: it lights
     // the cake like about three thin candles.
     const strength = Math.pow(litSum * (this.lay.candles[0]?.digit === -1 ? 1 : 3), 0.62);
-    this.light.intensity = 1.25 * strength * flick;
-    if (cx.w > 0) this.light.position.set(cx.x / cx.w, TOP + 0.62, cx.z / cx.w + 0.32);
+    this.light.intensity = 1.75 * strength * flick;
+    if (cx.w > 0) this.light.position.set(cx.x / cx.w, TOP + 0.8, cx.z / cx.w + 0.32);
     const lit01 = Math.min(1, strength / 4);
     const room = this.room;
     // A little candlelight bounces off the tablecloth and walls onto the

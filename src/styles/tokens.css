@@ -47,6 +47,14 @@
   --sky-300: oklch(0.8 0.045 235);
   --sky-600: oklch(0.42 0.035 235);
 
+  /* Icing: product colours (the swatches mirror the scene's frosting). */
+  --icing-vanilla: oklch(0.9 0.045 88);
+  --icing-strawberry: oklch(0.8 0.08 5);
+  --icing-chocolate: oklch(0.4 0.05 45);
+  --icing-pistachio: oklch(0.84 0.065 130);
+  --icing-lemon: oklch(0.9 0.1 105);
+  --icing-blueberry: oklch(0.68 0.08 285);
+
   /* Semantic roles: the dim room (default scheme). */
   --background: var(--umber-950);
   --surface: var(--umber-900);

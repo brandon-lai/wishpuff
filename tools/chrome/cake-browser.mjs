@@ -9,15 +9,16 @@ import { launch, sleep } from './cdp.mjs';
 
 const argv = process.argv.slice(2);
 const par = Number(argv[argv.indexOf('--par') + 1] || 3);
-const [base, dir, out, agesArg] = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--par');
+const [base, dir, out, agesArg] = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--par' && argv[i - 1] !== '--reps');
 const ages = (agesArg ?? '1,8,30,80n').split(',');
 const attempts = JSON.parse(readFileSync(`${dir}/index.json`, 'utf8'));
 const LIMIT_S = 30;
+const reps = Number(argv.includes('--reps') ? argv[argv.indexOf('--reps') + 1] : 1);
 
 const jobs = [];
-for (const a of attempts) for (const age of ages) jobs.push({ a, age });
+for (let rep = 0; rep < reps; rep++) for (const a of attempts) for (const age of ages) jobs.push({ a, age, rep });
 
-async function one({ a, age }) {
+async function one({ a, age, rep }) {
   const n = parseInt(age, 10);
   const candles = age.endsWith('n') ? 'number' : 'year';
   const url = `${base}/cake?to=Sam&age=${n}&icing=vanilla&candles=${candles}`;
@@ -37,7 +38,12 @@ async function one({ a, age }) {
       if ((Date.now() - t0) / 1000 > LIMIT_S + 8) break;
     }
     const cs = await b.evaluate(`__cake.candles()`);
-    const label = s.events.find((e) => e.type === 'mic')?.detail?.label ?? null;
+    const micEv = s.events.find((e) => e.type === 'mic');
+    const label = micEv?.detail?.label ?? null;
+    // A string detail is getUserMedia failing (Chrome's fake device under load),
+    // a harness failure rather than a detector result; the caller retries it.
+    if (typeof micEv?.detail === 'string') return { harness: micEv.detail };
+    const tapT = s.startedAt;
     const blowEv = s.events.find((e) => e.type === 'state' && e.detail === 'blow');
     const allOut = s.events.find((e) => e.type === 'all-out');
     const doneS = blowEv && allOut ? (allOut.t - blowEv.t) / 1000 : null;
@@ -48,7 +54,15 @@ async function one({ a, age }) {
     for (let k = 1; k < order.length; k++) if (order[k].z > order[k - 1].z + 0.35 && order[k].outAt > order[k - 1].outAt + 0.05) frontFirst = false;
     // Seconds of audio between the start of the WAV's first blow and the "blow" state,
     // so the reader can see how much of the first breath fell inside calibration.
-    return { clip: a.clip, level: a.level, bed: a.bed, age, label, total: s.total, lit: s.lit, doneS, onsets, frontFirst, state: s.state };
+    // Map the all-out moment onto the attempt's own schedule (lead-in, then
+    // blow + inhale cycles). The fake device starts its WAV when capture starts,
+    // which is the 'mic' event to within a frame or two.
+    const cyc = a.blowS + a.inhaleS;
+    const wavS = allOut ? (allOut.t - micEv.t) / 1000 : null;
+    const breathsNeeded = wavS === null ? null : Math.max(1, Math.floor((wavS - a.leadS) / cyc) + 1);
+    const fromFirstBreathS = wavS === null ? null : wavS - a.leadS;
+    const fromTapS = allOut ? (allOut.t - tapT) / 1000 : null;
+    return { rep, clip: a.clip, level: a.level, bed: a.bed, age, label, breathsNeeded, fromFirstBreathS, fromTapS, total: s.total, lit: s.lit, doneS, onsets, frontFirst, state: s.state };
   } finally {
     await b.close();
   }
@@ -60,9 +74,18 @@ async function worker() {
   while (next < jobs.length) {
     const j = jobs[next++];
     try {
-      const r = await one(j);
+      let r = await one(j);
+      let retries = 0;
+      while (r.harness && retries < 2) {
+        retries++;
+        console.log(`RETRY ${j.a.clip} ${j.a.level} ${j.age}: mic ${r.harness}`);
+        r = await one(j);
+      }
+      if (r.harness) r = { rep: j.rep, clip: j.a.clip, level: j.a.level, bed: j.a.bed, age: j.age, error: `mic ${r.harness}` };
+      r.retries = retries;
       results.push(r);
-      console.log(`${r.clip} ${r.level} ${r.bed} age ${r.age}: ${r.doneS === null ? 'NOT OUT' : r.doneS.toFixed(1) + ' s'} breaths ${r.onsets} front ${r.frontFirst} [${r.label}]`);
+      if (r.error) console.log(`ERR ${r.clip} ${r.age}: ${r.error}`);
+      else console.log(`r${r.rep} ${r.clip} ${r.level} ${r.bed} age ${r.age}: ${r.fromFirstBreathS === null ? 'NOT OUT' : r.fromFirstBreathS.toFixed(1) + ' s from first breath'} (${r.fromTapS === null ? '-' : r.fromTapS.toFixed(1)} s from tap) breath ${r.breathsNeeded} onsets ${r.onsets} front ${r.frontFirst} [${r.label}]`);
     } catch (e) {
       console.log(`ERR ${j.a.clip} ${j.age}: ${e.message}`);
       results.push({ clip: j.a.clip, level: j.a.level, bed: j.a.bed, age: j.age, error: e.message });

@@ -23,7 +23,10 @@
   </head>
   <body class="scene-page">
     <canvas class="stage" id="stage" aria-hidden="true"></canvas>
-    <img class="still" id="still" src="/stills/cake-dark.webp" alt="" hidden />
+    <picture class="still" id="still" hidden>
+      <source media="(orientation: portrait)" srcset="/stills/cake-dark-p.webp" />
+      <img class="still" src="/stills/cake-dark-l.webp" alt="" />
+    </picture>
     <main class="layer" id="layer">
       <h1 class="visually-hidden" id="title">A birthday cake</h1>
 

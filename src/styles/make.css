@@ -1,0 +1,297 @@
+/* The create form: an Operate surface. Precise and restrained; the cake
+   preview is the only warm thing on the page. */
+.make-page {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.site-head {
+  display: flex;
+  align-items: center;
+  padding: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right)) var(--space-3)
+    max(var(--space-5), env(safe-area-inset-left));
+}
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.make {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.preview {
+  position: relative;
+  height: min(42svh, 22rem);
+}
+.preview::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3rem;
+  background: linear-gradient(to bottom, transparent, var(--background));
+  pointer-events: none;
+}
+.preview__canvas,
+.preview__still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.make__form {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-right)) var(--space-7) max(var(--space-5), env(safe-area-inset-left));
+  width: 100%;
+  max-width: 34rem;
+  justify-self: center;
+}
+.make__title {
+  font-size: var(--text-2xl);
+}
+.make__lede {
+  color: var(--muted-foreground);
+  margin-top: calc(var(--space-3) * -1);
+  max-width: 36ch;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.field > label,
+.field > legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.field > label {
+  margin-bottom: 0;
+}
+.optional {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.field input[type='text'],
+.field textarea,
+.sent input {
+  font: inherit;
+  color: var(--foreground);
+  background: var(--input);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-control);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  width: 100%;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.field textarea {
+  resize: vertical;
+  min-height: 6rem;
+  line-height: 1.45;
+}
+.field--age input {
+  max-width: 8rem;
+  font-variant-numeric: tabular-nums;
+}
+.field input:focus-visible,
+.field textarea:focus-visible,
+.sent input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+  border-color: var(--ring);
+}
+.field [aria-invalid='true'] {
+  border-color: var(--destructive);
+}
+.field__error {
+  color: var(--destructive);
+  font-size: var(--text-sm);
+}
+.field__hint {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+/* Icing swatches: native radios, drawn as chips. */
+.swatches__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+}
+.swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  min-width: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  box-shadow: var(--ring-shadow);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.swatch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.swatch__dot {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px oklch(0.05 0.01 55 / 0.25);
+}
+.swatch[data-icing='vanilla'] { --swatch: var(--icing-vanilla); }
+.swatch[data-icing='strawberry'] { --swatch: var(--icing-strawberry); }
+.swatch[data-icing='chocolate'] { --swatch: var(--icing-chocolate); }
+.swatch[data-icing='pistachio'] { --swatch: var(--icing-pistachio); }
+.swatch[data-icing='lemon'] { --swatch: var(--icing-lemon); }
+.swatch[data-icing='blueberry'] { --swatch: var(--icing-blueberry); }
+.swatch:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--selected);
+  color: var(--selected-foreground);
+}
+.swatch:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .swatch:hover:not(:has(input:checked)) {
+    background: var(--surface-hover);
+  }
+}
+
+.choice__opt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+}
+.choice__opt input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+.choice__opt:has(input:disabled) {
+  color: var(--subtle-foreground);
+  cursor: not-allowed;
+}
+
+.make__go {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.sent {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  box-shadow: var(--lift-shadow);
+  animation: sent-in var(--dur-enter) var(--ease-out) both;
+}
+.sent:focus {
+  outline: none;
+}
+.sent:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@keyframes sent-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sent-in {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+      filter: blur(4px);
+    }
+  }
+}
+.sent__title {
+  font-size: var(--text-lg);
+}
+.sent__row {
+  display: flex;
+  gap: var(--space-2);
+}
+.sent__row input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+.sent__open {
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--foreground);
+}
+
+.site-foot {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+  border-top: 1px solid var(--divider);
+}
+.site-foot a {
+  color: var(--muted-foreground);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  margin-block: -12px;
+}
+
+@media (min-width: 900px) {
+  .make {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .preview {
+    position: sticky;
+    top: 0;
+    height: calc(100dvh - 4.5rem);
+  }
+  .make__form {
+    justify-self: start;
+    padding-top: var(--space-7);
+  }
+}
