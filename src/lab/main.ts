@@ -12,6 +12,7 @@ const SLIDERS: Array<{ key: keyof DetectorParams; label: string; min: number; ma
   { key: 'minLowHighDb', label: 'Low: low minus hiss, dB', min: -10, max: 30, step: 1 },
   { key: 'minFlatness', label: 'Noisy: flatness', min: 0, max: 0.8, step: 0.01 },
   { key: 'minShape', label: 'Shaped: breath-likeness', min: 0, max: 0.95, step: 0.01 },
+  { key: 'vetoPromDb', label: 'Unvoiced: veto at prominence, dB', min: 6, max: 40, step: 1 },
   { key: 'onsetMs', label: 'Breath starts after, ms', min: 16, max: 400, step: 4 },
   { key: 'rangeDb', label: 'Full strength at, dB over the reference', min: 6, max: 48, step: 1 },
   { key: 'windRefDb', label: 'Strength reference, dB', min: -100, max: -40, step: 1 },
@@ -73,6 +74,7 @@ function paintThresholds(): void {
   $('t-lh').textContent = String(params.minLowHighDb);
   $('t-flat').textContent = String(params.minFlatness);
   $('t-shape').textContent = String(params.minShape);
+  $('t-prom').textContent = String(params.vetoPromDb);
 }
 
 function paintEnv(): void {
@@ -202,6 +204,8 @@ function onFrame(f: DetectorFrame, db: Float32Array): void {
     $('p-noisy').textContent = f.pass.noisy ? 'yes' : 'no';
     $('f-shape').textContent = fmt(f.shapeSmooth, 2);
     $('p-shape').textContent = f.pass.shaped ? 'yes' : 'no';
+    $('f-prom').textContent = fmt(f.prominenceDb);
+    $('p-prom').textContent = f.pass.unvoiced ? 'yes' : 'no';
   }
   drawSpectrum(db, f);
 }
@@ -215,8 +219,8 @@ function readings(): string {
     `mic: ${mic?.info.label || '?'}; sampleRate ${mic?.info.sampleRate}; frames/s ${fps.toFixed(0)}; audioSession ${mic?.info.audioSession}`,
     `applied: echoCancellation=${String(s.echoCancellation)} noiseSuppression=${String(s.noiseSuppression)} autoGainControl=${String(s.autoGainControl)} voiceIsolation=${String(s.voiceIsolation)} channelCount=${String(s.channelCount)}`,
     `floor: ${fmt(last?.floorDb ?? NaN)} dB; tooLoud=${String(last?.tooLoud)}`,
-    `thresholds: rise>=${params.minRiseDb} lowHigh>=${params.minLowHighDb} flat>=${params.minFlatness} shape>=${params.minShape} onset=${params.onsetMs}ms range=${params.rangeDb} ref=${params.windRefDb}`,
-    `now: rise ${fmt(last?.riseDb ?? NaN)} lowHigh ${fmt(last?.lowHighDb ?? NaN)} flat ${fmt(last?.flatness ?? NaN, 2)} shape ${fmt(last?.shapeSmooth ?? NaN, 2)} wind ${fmt(last?.wind ?? NaN, 2)}`,
+    `thresholds: rise>=${params.minRiseDb} lowHigh>=${params.minLowHighDb} flat>=${params.minFlatness} shape>=${params.minShape} veto>=${params.vetoPromDb}dB/${params.vetoMs}ms onset=${params.onsetMs}ms range=${params.rangeDb} ref=${params.windRefDb}`,
+    `now: rise ${fmt(last?.riseDb ?? NaN)} lowHigh ${fmt(last?.lowHighDb ?? NaN)} flat ${fmt(last?.flatness ?? NaN, 2)} shape ${fmt(last?.shapeSmooth ?? NaN, 2)} prom ${fmt(last?.prominenceDb ?? NaN)} wind ${fmt(last?.wind ?? NaN, 2)}`,
     `breaths (${breaths.length}):`,
     ...breaths.slice(-12).map((b) => `  ${(b.at / 1000).toFixed(1)}s ${b.ms}ms peak ${b.peak.toFixed(2)} rise ${b.peakRise.toFixed(0)}dB`),
   ];

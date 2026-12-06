@@ -69,6 +69,23 @@ function harm(db: Float32Array): number {
   return best;
 }
 
+/** Harmonic peak prominence: mean of the top three (bin minus median of its +-W neighbourhood), 120..1200 Hz. */
+function prom(db: Float32Array): number {
+  const a = Math.round(120 / binHz);
+  const b = Math.round(1200 / binHz);
+  const W = Math.max(3, Math.round(140 / binHz));
+  const out: number[] = [];
+  for (let i = a; i < b; i++) {
+    if (!(db[i] >= db[i - 1] && db[i] >= db[i + 1])) continue;
+    const nb: number[] = [];
+    for (let j = i - W; j <= i + W; j++) nb.push(db[j]);
+    nb.sort((x, y) => x - y);
+    out.push(db[i] - nb[W]);
+  }
+  out.sort((x, y) => y - x);
+  return out.length ? (out[0] + (out[1] ?? out[0]) + (out[2] ?? out[0])) / 3 : 0;
+}
+
 const cfft = new FFTr(FFT);
 const cre = new Float64Array(FFT);
 const cim = new Float64Array(FFT);
@@ -127,6 +144,7 @@ for (const clip of clips) {
     if (hist.length > 12) hist.shift();
     if (f.state === 'calibrating' || t < ev[0] || t > ev[1]) continue;
     if (f.riseDb < 14) continue;
+    if (process.env.PASSONLY && !f.breathFrame) continue;
     const mean = hist.reduce((s, v) => s + v, 0) / hist.length;
     const sd = Math.sqrt(hist.reduce((s, v) => s + (v - mean) ** 2, 0) / hist.length);
     rows.push({
@@ -136,6 +154,7 @@ for (const clip of clips) {
       sub: band(db, 40, 300) - band(db, 300, 1000),
       mid: band(db, 1000, 2000) - band(db, 80, 1000),
       harm: harm(db),
+      prom: prom(db),
       cpp: cpp(db, 24000),
       cpp4: cpp(db, 4000),
       sd12: sd,

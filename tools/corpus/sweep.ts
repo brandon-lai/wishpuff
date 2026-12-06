@@ -20,8 +20,8 @@ const N = 2048;
 const binHz = SR / N;
 const EDGES = [40, 80, 150, 250, 400, 600, 1000, 1500, 2000, 3000, 4000, 8000];
 const NB = EDGES.length - 1;
-// per frame: NB band powers (linear mean per bin), flat4 (80..1000), cpp
-const NF = NB + 2;
+// per frame: NB band powers (linear mean per bin), flat4 (80..1000), cpp, prom
+const NF = NB + 3;
 const LN = Math.LN10 / 10;
 const file = `${CORPUS}/cache/sweep-tune.bin`;
 
@@ -86,6 +86,23 @@ function flat4(db: Float32Array): number {
   return f / 4;
 }
 
+function prom(db: Float32Array): number {
+  const a = Math.round(120 / binHz);
+  const b = Math.round(1200 / binHz);
+  const W = Math.max(3, Math.round(140 / binHz));
+  const out: number[] = [];
+  const nb: number[] = [];
+  for (let i = a; i < b; i++) {
+    if (!(db[i] >= db[i - 1] && db[i] >= db[i + 1])) continue;
+    nb.length = 0;
+    for (let j = i - W; j <= i + W; j++) nb.push(db[j]);
+    nb.sort((x, y) => x - y);
+    out.push(db[i] - nb[W]);
+  }
+  out.sort((x, y) => y - x);
+  return out.length ? (out[0] + (out[1] ?? out[0]) + (out[2] ?? out[0])) / 3 : 0;
+}
+
 function build(): void {
   const all = manifest();
   const clips = all.filter((c) => c.split === 'tune');
@@ -111,6 +128,7 @@ function build(): void {
       }
       buf[f * NF + NB] = flat4(db);
       buf[f * NF + NB + 1] = cpp(db);
+      buf[f * NF + NB + 2] = prom(db);
     }
     metas.push({ id: sc.clip.id, category: sc.clip.category, level: sc.level, bed: sc.bed, chain: sc.chain, ev, frames: nFr, offset });
     offset += nFr * NF;
@@ -157,6 +175,9 @@ export interface Rule {
   /** Max std-dev of lowDb over the last sdFrames frames for a breath frame. */
   maxSd: number;
   sdFrames: number;
+  /** Voice veto: a loud frame with prominence >= vetoProm blocks breath frames for vetoMs. */
+  vetoProm: number;
+  vetoMs: number;
 }
 
 export const BASE: Rule = {
@@ -185,6 +206,8 @@ export const BASE: Rule = {
   absK: 6,
   maxSd: 99,
   sdFrames: 12,
+  vetoProm: 999,
+  vetoMs: 0,
 };
 
 function bandDb(fr: Float32Array, o: number, a: number, b: number): number {
@@ -215,6 +238,7 @@ export function simulate(r: Rule, meta: SceneMeta, data: Float32Array): SimResul
   let runMax = -Infinity;
   let pS = 0;
   const hist: number[] = [];
+  let sinceVoice = Infinity;
   const onsets: number[] = [];
   const winds: number[] = [];
   for (let f = 0; f < meta.frames; f++) {
@@ -251,7 +275,10 @@ export function simulate(r: Rule, meta: SceneMeta, data: Float32Array): SimResul
       pS += (pr - pS) * (1 - Math.exp(-dt / r.emaMs));
       modelOk = pS >= r.pTh;
     }
+    if (rise >= r.minRise && data[o + NB + 2] >= r.vetoProm) sinceVoice = 0;
+    else sinceVoice += dt;
     const bf =
+      sinceVoice > r.vetoMs &&
       modelOk &&
       sdOk &&
       rise >= r.minRise &&

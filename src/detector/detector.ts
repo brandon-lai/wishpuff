@@ -19,6 +19,9 @@
  *            only (tools/corpus/features.ts, docs/phase0-results.md). It
  *            replaced the PRD's plain low/high ratio, which let loud talking
  *            through.
+ *   unvoiced - no clearly harmonic frame (a peak 12 dB over its neighbours,
+ *            120 Hz to 1.2 kHz) in the last 150 ms. Singing in a group is
+ *            breathy between notes; this keeps those gaps from counting.
  *   steady - all of these hold for a minimum run of frames (about 100 ms)
  *
  * Strength is the low band's level above a reference that is the larger of
@@ -57,6 +60,10 @@ export interface DetectorParams {
   shapeEmaMs: number;
   /** Smoothed shape score needed for a breath frame, 0..1. */
   minShape: number;
+  /** Voice veto: a loud frame whose harmonic prominence reaches this, dB, ... */
+  vetoPromDb: number;
+  /** ... blocks breath frames for this long, ms. */
+  vetoMs: number;
   /** Wind reference: max(windRefDb, floor + windAboveFloorDb). */
   windRefDb: number;
   windAboveFloorDb: number;
@@ -93,6 +100,8 @@ export const DEFAULT_PARAMS: DetectorParams = {
   shapeEdges: [80, 150, 250, 400, 600, 1000, 1500, 2000, 3000],
   shapeEmaMs: 60,
   minShape: 0.6,
+  vetoPromDb: 12,
+  vetoMs: 150,
   windRefDb: -72,
   windAboveFloorDb: 3,
   attackMs: 40,
@@ -119,6 +128,8 @@ export interface Features {
   riseDb: number;
   /** Per-frame shape score, 0..1 (before smoothing). */
   shape: number;
+  /** Harmonic prominence: mean of the three strongest peaks over their local median, dB. */
+  prominenceDb: number;
 }
 
 export interface DetectorFrame extends Features {
@@ -129,7 +140,7 @@ export interface DetectorFrame extends Features {
   breathFrame: boolean;
   /** Smoothed shape score, 0..1. */
   shapeSmooth: number;
-  pass: { loud: boolean; low: boolean; noisy: boolean; shaped: boolean };
+  pass: { loud: boolean; low: boolean; noisy: boolean; shaped: boolean; unvoiced: boolean };
   /** Is a breath in progress (after the onset run)? */
   breathing: boolean;
   /** Smoothed wind strength, 0..1. Zero unless breathing or releasing. */
@@ -164,6 +175,26 @@ function flatnessOf(db: Float32Array, a: number, b: number): number {
   return geo / (sum / n + 1e-30);
 }
 
+const promScratch: number[] = [];
+const promPeaks: number[] = [];
+/** Mean of the three strongest local peaks over the median of their +-w neighbourhood, dB. */
+function prominenceOf(db: Float32Array, a: number, b: number, w: number): number {
+  promPeaks.length = 0;
+  for (let i = Math.max(a, w); i < b && i + w < db.length; i++) {
+    if (!(db[i] >= db[i - 1] && db[i] >= db[i + 1])) continue;
+    promScratch.length = 0;
+    for (let j = i - w; j <= i + w; j++) promScratch.push(db[j]);
+    promScratch.sort((x, y) => x - y);
+    promPeaks.push(db[i] - promScratch[w]);
+  }
+  if (!promPeaks.length) return 0;
+  promPeaks.sort((x, y) => y - x);
+  const n = Math.min(3, promPeaks.length);
+  let s = 0;
+  for (let k = 0; k < 3; k++) s += promPeaks[Math.min(k, n - 1)];
+  return s / 3;
+}
+
 export class BreathDetector {
   readonly params: DetectorParams;
   private readonly binHz: number;
@@ -175,6 +206,10 @@ export class BreathDetector {
   private subBands: Array<[number, number]> = [];
   private shapeBands: Array<[number, number]> = [];
   private shapeS = 0;
+  private promA = 0;
+  private promB = 0;
+  private promW = 3;
+  private sinceVoice = Infinity;
 
   private t = 0;
   private calib: number[] = [];
@@ -205,6 +240,9 @@ export class BreathDetector {
     for (let k = 0; k < p.flatBands; k++) {
       this.subBands.push([Math.round(this.lowA + k * w), Math.round(this.lowA + (k + 1) * w)]);
     }
+    this.promA = bin(120);
+    this.promB = bin(1200);
+    this.promW = Math.max(3, Math.round(140 / this.binHz));
     this.shapeBands = [];
     for (let k = 0; k + 1 < p.shapeEdges.length; k++) {
       this.shapeBands.push([bin(p.shapeEdges[k]), bin(p.shapeEdges[k + 1])]);
@@ -227,6 +265,7 @@ export class BreathDetector {
     this.breathing = false;
     this.wind = 0;
     this.shapeS = 0;
+    this.sinceVoice = Infinity;
   }
 
   /**
@@ -259,7 +298,8 @@ export class BreathDetector {
       z += p.shapeWeights[k + 1] * (bandDb(db, a, b) - lowDb);
     }
     const shape = 1 / (1 + Math.exp(-z));
-    return { lowDb, highDb, lowHighDb: lowDb - highDb, flatness: f, riseDb: lowDb - this.floor, shape };
+    const prominenceDb = prominenceOf(db, this.promA, this.promB, this.promW);
+    return { lowDb, highDb, lowHighDb: lowDb - highDb, flatness: f, riseDb: lowDb - this.floor, shape, prominenceDb };
   }
 
   /** Feed one spectrum frame. dtMs is the time since the previous frame. */
@@ -285,7 +325,7 @@ export class BreathDetector {
         state: 'calibrating',
         breathFrame: false,
         shapeSmooth: 0,
-        pass: { loud: false, low: false, noisy: false, shaped: false },
+        pass: { loud: false, low: false, noisy: false, shaped: false, unvoiced: false },
         breathing: false,
         wind: 0,
         onset: false,
@@ -300,7 +340,10 @@ export class BreathDetector {
     // Quiet frames count as zero, so the score has to build up over loud ones.
     this.shapeS += ((loud ? ft.shape : 0) - this.shapeS) * (1 - Math.exp(-dtMs / p.shapeEmaMs));
     const shaped = this.shapeS >= p.minShape;
-    const breathFrame = loud && low && noisy && shaped;
+    if (loud && ft.prominenceDb >= p.vetoPromDb) this.sinceVoice = 0;
+    else this.sinceVoice += dtMs;
+    const unvoiced = this.sinceVoice > p.vetoMs;
+    const breathFrame = loud && low && noisy && shaped && unvoiced;
 
     let onset = false;
     if (breathFrame) {
@@ -343,7 +386,7 @@ export class BreathDetector {
       state: this.breathing ? 'breath' : this.run > 0 ? 'candidate' : 'idle',
       breathFrame,
       shapeSmooth: this.shapeS,
-      pass: { loud, low, noisy, shaped },
+      pass: { loud, low, noisy, shaped, unvoiced },
       breathing: this.breathing,
       wind: this.wind,
       onset,

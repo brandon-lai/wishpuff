@@ -113,3 +113,48 @@ What is left, and why:
   near-zero wind. Kept as pre-registered and reported.
 
 The detector was frozen in the commit that adds this file.
+
+## Test round 1 (test split, detector frozen at 92378ad)
+
+| rule | measured | verdict |
+|---|---|---|
+| B1a | 8/8 = 100% | PASS |
+| B1b | 8/8 = 100% | PASS |
+| B2 | 8/8 = 100% | PASS |
+| B3 | median 143 ms, p90 717 ms | FAIL |
+| B4 | 16/16 = 100% | PASS |
+| R1 | 8/8 = 100% | PASS |
+| S1a | 8/8 = 100% | PASS |
+| S1b | −16: 1.00, −40: 0.25 | PASS |
+| S2 | 0/8 | FAIL (badly posed, as above) |
+| F-speech | 0 of 148 | PASS |
+| F-vowel | 0 of 112 | PASS |
+| F-singing | 11 of 24 | FAIL |
+| F-whisper | 1 of 24 | FAIL |
+| F-cough | 0 of 74 | PASS |
+| F-tap | 7 of 24 | FAIL |
+| F-music | 1 of 18 | FAIL |
+
+Every blow rule passed on unseen blows. Singing failed badly: three of the
+test split's four singing clips are group "Happy Birthday" recordings
+(children, a car full of people), which are breathy between notes; the
+tuning split's singing was mostly solo. That's the PRD's own warning ("people
+will sing first, then blow"), so it had to be fixed. Details in
+[results/test-round1.md](results/test-round1.md).
+
+## Fix after test round 1 (tuned on the tuning split only)
+
+A **voice veto**: any loud frame with a clear harmonic peak (the mean of the
+three strongest peaks between 120 Hz and 1.2 kHz stands at least 12 dB over
+the median of their ±140 Hz neighbourhood) blocks breath frames for the next
+150 ms. Swept on the tuning split (12/15/18/22 dB × 150/300/500 ms): 12 dB
+and 150 ms removed the tuning split's singing false candles and cost no blow.
+Blow frames' prominence sits at 4.5/6.5/8.8 dB (p10/p50/p90); sung frames at
+7.7/15/34.
+
+## Tuning round 3 (tuning split, with the veto)
+
+Blow rules unchanged from round 2 (B1a 82%, B1b 73%, B2 73%, B4 64%, S1b
+0.92 vs 0.20). F-singing 0 of 36, F-speech 0, F-vowel 0, F-cough 2,
+F-whisper 8, F-tap 9, F-music 3. Frozen again in the commit that adds this
+section, then the test split was rescored.
