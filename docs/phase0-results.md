@@ -202,3 +202,10 @@ candle meter (a blip doesn't put a candle out) and the hold-to-blow
 fallback, and Brandon's phones on /lab are the next test.
 
 No further rounds: further changes would be fitting the test split.
+
+## Self-feedback (the app's own sounds)
+
+Full table: [results/feedback.md](results/feedback.md). App sounds are synthesised in `src/audio/synth.ts` (the same functions the browser uses to fill its AudioBuffers), double high-passed at 2.4 kHz, so they sit above the detector's 80–1000 Hz band. None play during calibration, and the detector is told when one is playing (`setAppSound`, which raises the wind reference by up to 8 dB).
+
+- **Scripted:** 108 runs mixing whoosh, room tone and chime into quiet and loud test-split rooms at −36, −24 and −12 dBFS (a strong corpus blow is −16), plain, through the phone chain and through a clipping "speaker". No onset at all, so no candle.
+- **Loop:** 80 runs where a real test-split blow starts it and every onset (or wind > 0.1) fires another whoosh 80 ms later. No run had more late onsets than the same blow with the whoosh off. The first pass flagged one clip (fs720066) as looping at every level; the whoosh-off control showed those late onsets are the recording's own trailing breaths, so the control was added to the rule.
