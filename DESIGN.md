@@ -13,7 +13,7 @@ colors:
   foreground: "#f3ede9"
   muted: "#c6bbb4"
   subtle: "#a3958d"
-  input-border: "#574a42"
+  input-border: "#7c6e66"
   selected: "#4a2b00"
   on-selected: "#ffd6aa"
   focus: "#fea83b"
@@ -261,3 +261,37 @@ tier for testing.
 
 - sloplint gate 20 ("no Hallmark stamp") is Hallmark bookkeeping, not a
   finding.
+- Gates 26a and 26b (no `:focus-visible`, `:active` or `:disabled`) fire only
+  when the HTML files are linted on their own. The stylesheets are imported
+  from each page's script, so the HTML pass can't see them. Linting `src`
+  (where the CSS lives) shows every state: `.btn` has rest, hover (under
+  `(hover: hover)`), an instant `:focus-visible` ring, a 0.96 press under
+  `motion-safe` and not when disabled, `:disabled`, loading (`aria-busy`),
+  error and selected (`aria-pressed`, `:checked`).
+- WARN 40 (1.07:1 on the text inputs) compares the input's fill with the
+  page, which is deliberate: inputs sit almost flush with the page and are
+  drawn by a 1px `input-border` (umber-500) at 3.7:1 against the fill and
+  4.1:1 against the page, which turns accent on focus. The text in them
+  measures 15.6:1. The border was umber-600 (2.1:1) until this check found
+  it under the 3:1 a control's boundary needs.
+- WARN 49 (long labels without `nowrap`: "Press and hold to blow instead",
+  "Make one for someone else") is dismissed. Both fit on one line at 390, and
+  `nowrap` would push a translated or zoomed label off the screen; wrapping
+  inside a centred button is the safer failure.
+
+## Measured
+
+- **Lowest contrast pairs.** DOM text: 9.44:1 (`scripts/contrast.mjs`, every
+  route at 1440, 768 and 390, 0 failures). Text over the canvas, measured on
+  the rendered pixels under each line: the lowest 10th-percentile pixel is
+  6.89:1 ("The longer you hold, the harder you blow." over the cake at 1440;
+  243 runs, 0 failures). See `docs/results/canvas-contrast.md`.
+- **Motion scan** (transitions-agent 0.11.2): 100 of 100, no findings.
+- **Deliberate slow motion.** Two moments run past UI timing on purpose,
+  because they are the scene, not the interface: the ending's dark beat
+  (1.2 s with every flame out, the PRD's "about a second") and the room's
+  light coming back up (1.1 s; 1.75 s and gentler under reduced motion). The
+  smoke's 2–3 s rise is simulation, not a CSS transition.
+- **Frame time** on the real GPU at 390×844 @3×: 1.2 ms median for 100
+  candles mid-blow, 0.8 ms in low-end mode, 1.1 ms for the dandelion with
+  every seed in the air.

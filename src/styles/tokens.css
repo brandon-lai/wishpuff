@@ -70,7 +70,7 @@
   --selected-foreground: var(--flame-200);
   --ring: var(--flame-300);
   --input: var(--umber-850);
-  --input-border: var(--umber-600);
+  --input-border: var(--umber-500);
   --divider: oklch(0.95 0.008 55 / 0.12);
   --destructive: var(--ember-300);
   --scrim: oklch(0.13 0.012 55 / 0.72);
