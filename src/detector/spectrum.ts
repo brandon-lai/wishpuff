@@ -9,15 +9,15 @@
  * the exact moment the browser happened to read the previous one.
  */
 
+import { FFT } from './fft.ts';
+
 export class Spectrum {
   readonly fftSize: number;
   readonly smoothing: number;
   private readonly win: Float64Array;
   private readonly re: Float64Array;
   private readonly im: Float64Array;
-  private readonly rev: Uint32Array;
-  private readonly cos: Float64Array;
-  private readonly sin: Float64Array;
+  private readonly fft: FFT;
   private readonly prev: Float64Array;
   readonly out: Float32Array;
 
@@ -37,25 +37,14 @@ export class Spectrum {
     this.im = new Float64Array(N);
     this.prev = new Float64Array(N / 2);
     this.out = new Float32Array(N / 2);
-    this.cos = new Float64Array(N / 2);
-    this.sin = new Float64Array(N / 2);
-    for (let k = 0; k < N / 2; k++) {
-      this.cos[k] = Math.cos((-2 * Math.PI * k) / N);
-      this.sin[k] = Math.sin((-2 * Math.PI * k) / N);
-    }
-    this.rev = new Uint32Array(N);
-    const bits = Math.log2(N);
-    for (let i = 0; i < N; i++) {
-      let r = 0;
-      for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b);
-      this.rev[i] = r;
-    }
+    this.fft = new FFT(N);
   }
 
   /** Compute dB bins from the fftSize samples ending at `end` (exclusive). */
   frame(samples: Float32Array, end: number): Float32Array {
     const N = this.fftSize;
-    const { re, im, win, rev } = this;
+    const { re, im, win } = this;
+    const rev = this.fft.rev;
     const start = end - N;
     for (let i = 0; i < N; i++) {
       const s = start + i;
@@ -63,24 +52,7 @@ export class Spectrum {
       re[rev[i]] = v * win[i];
       im[rev[i]] = 0;
     }
-    for (let size = 2; size <= N; size <<= 1) {
-      const half = size >> 1;
-      const stride = N / size;
-      for (let i = 0; i < N; i += size) {
-        for (let j = 0; j < half; j++) {
-          const wr = this.cos[j * stride];
-          const wi = this.sin[j * stride];
-          const a = i + j;
-          const b = a + half;
-          const tr = wr * re[b] - wi * im[b];
-          const ti = wr * im[b] + wi * re[b];
-          re[b] = re[a] - tr;
-          im[b] = im[a] - ti;
-          re[a] += tr;
-          im[a] += ti;
-        }
-      }
-    }
+    this.fft.run(re, im);
     const tau = this.smoothing;
     for (let k = 0; k < N / 2; k++) {
       const mag = Math.hypot(re[k], im[k]) / N;

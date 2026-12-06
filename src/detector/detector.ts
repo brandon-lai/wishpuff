@@ -13,7 +13,17 @@
  *   noisy  - spectral flatness of the low band, measured per sub-band so the
  *            natural downward slope of wind noise doesn't read as "tonal",
  *            while voiced speech and singing (harmonic combs) do
- *   steady - all three hold for a minimum run of frames (about 100 ms)
+ *   shaped - a small logistic score over flatness and the spectrum's shape
+ *            (eight band levels relative to the low band, 80 Hz to 3 kHz),
+ *            smoothed over about 60 ms. Fitted on the corpus's TUNING split
+ *            only (tools/corpus/features.ts, docs/phase0-results.md). It
+ *            replaced the PRD's plain low/high ratio, which let loud talking
+ *            through.
+ *   steady - all of these hold for a minimum run of frames (about 100 ms)
+ *
+ * Strength is the low band's level above a reference that is the larger of
+ * a fixed level and the room's floor plus a margin. A purely floor-relative
+ * scale saturated in a quiet room, so soft and strong breaths both read 1.
  *
  * The method follows the wind-noise detection literature (spectral flatness,
  * low-frequency energy and band ratios); see CREDITS.md.
@@ -36,8 +46,20 @@ export interface DetectorParams {
   onsetMs: number;
   /** Non-breath frames, in ms, tolerated inside a breath before it ends. */
   holdMs: number;
-  /** dB above minRise that maps to full strength. */
+  /** dB above the wind reference that maps to full strength. */
   rangeDb: number;
+  /** Per-frame shape score: logistic weights over [flatness, band k - lowDb for k = 1..8]. */
+  shapeWeights: number[];
+  shapeBias: number;
+  /** Band edges, Hz, for the shape score (nine edges, eight bands). */
+  shapeEdges: number[];
+  /** EMA time constant of the shape score, ms. */
+  shapeEmaMs: number;
+  /** Smoothed shape score needed for a breath frame, 0..1. */
+  minShape: number;
+  /** Wind reference: max(windRefDb, floor + windAboveFloorDb). */
+  windRefDb: number;
+  windAboveFloorDb: number;
   /** Smoothing time constants, ms. */
   attackMs: number;
   releaseMs: number;
@@ -61,10 +83,18 @@ export const DEFAULT_PARAMS: DetectorParams = {
   flatBands: 4,
   minRiseDb: 14,
   minFlatness: 0.3,
-  minLowHighDb: 6,
+  // The shape score subsumes the PRD's low/high ratio; kept for /lab only.
+  minLowHighDb: -99,
   onsetMs: 100,
   holdMs: 60,
-  rangeDb: 24,
+  rangeDb: 30,
+  shapeWeights: [7.306, 0.012, -0.055, -0.062, -0.125, 0.023, 0.014, 0.031, -0.054],
+  shapeBias: -4.296,
+  shapeEdges: [80, 150, 250, 400, 600, 1000, 1500, 2000, 3000],
+  shapeEmaMs: 60,
+  minShape: 0.6,
+  windRefDb: -72,
+  windAboveFloorDb: 3,
   attackMs: 40,
   releaseMs: 260,
   calibrateMs: 1000,
@@ -87,6 +117,8 @@ export interface Features {
   flatness: number;
   /** lowDb - floor. */
   riseDb: number;
+  /** Per-frame shape score, 0..1 (before smoothing). */
+  shape: number;
 }
 
 export interface DetectorFrame extends Features {
@@ -95,7 +127,9 @@ export interface DetectorFrame extends Features {
   state: GateState;
   /** All three per-frame checks passed. */
   breathFrame: boolean;
-  pass: { loud: boolean; low: boolean; noisy: boolean };
+  /** Smoothed shape score, 0..1. */
+  shapeSmooth: number;
+  pass: { loud: boolean; low: boolean; noisy: boolean; shaped: boolean };
   /** Is a breath in progress (after the onset run)? */
   breathing: boolean;
   /** Smoothed wind strength, 0..1. Zero unless breathing or releasing. */
@@ -139,6 +173,8 @@ export class BreathDetector {
   private highA = 0;
   private highB = 0;
   private subBands: Array<[number, number]> = [];
+  private shapeBands: Array<[number, number]> = [];
+  private shapeS = 0;
 
   private t = 0;
   private calib: number[] = [];
@@ -169,6 +205,10 @@ export class BreathDetector {
     for (let k = 0; k < p.flatBands; k++) {
       this.subBands.push([Math.round(this.lowA + k * w), Math.round(this.lowA + (k + 1) * w)]);
     }
+    this.shapeBands = [];
+    for (let k = 0; k + 1 < p.shapeEdges.length; k++) {
+      this.shapeBands.push([bin(p.shapeEdges[k]), bin(p.shapeEdges[k + 1])]);
+    }
   }
 
   /** Change thresholds live (the /lab sliders). Band edits re-layout bins. */
@@ -186,6 +226,7 @@ export class BreathDetector {
     this.gap = 0;
     this.breathing = false;
     this.wind = 0;
+    this.shapeS = 0;
   }
 
   /**
@@ -211,7 +252,14 @@ export class BreathDetector {
     let f = 0;
     for (const [a, b] of this.subBands) f += flatnessOf(db, a, b);
     f /= this.subBands.length;
-    return { lowDb, highDb, lowHighDb: lowDb - highDb, flatness: f, riseDb: lowDb - this.floor };
+    const p = this.params;
+    let z = p.shapeBias + p.shapeWeights[0] * f;
+    for (let k = 0; k < this.shapeBands.length; k++) {
+      const [a, b] = this.shapeBands[k];
+      z += p.shapeWeights[k + 1] * (bandDb(db, a, b) - lowDb);
+    }
+    const shape = 1 / (1 + Math.exp(-z));
+    return { lowDb, highDb, lowHighDb: lowDb - highDb, flatness: f, riseDb: lowDb - this.floor, shape };
   }
 
   /** Feed one spectrum frame. dtMs is the time since the previous frame. */
@@ -236,7 +284,8 @@ export class BreathDetector {
         floorDb: this.floor,
         state: 'calibrating',
         breathFrame: false,
-        pass: { loud: false, low: false, noisy: false },
+        shapeSmooth: 0,
+        pass: { loud: false, low: false, noisy: false, shaped: false },
         breathing: false,
         wind: 0,
         onset: false,
@@ -248,7 +297,10 @@ export class BreathDetector {
     const loud = rise >= p.minRiseDb + this.duck;
     const low = ft.lowHighDb >= p.minLowHighDb;
     const noisy = ft.flatness >= p.minFlatness;
-    const breathFrame = loud && low && noisy;
+    // Quiet frames count as zero, so the score has to build up over loud ones.
+    this.shapeS += ((loud ? ft.shape : 0) - this.shapeS) * (1 - Math.exp(-dtMs / p.shapeEmaMs));
+    const shaped = this.shapeS >= p.minShape;
+    const breathFrame = loud && low && noisy && shaped;
 
     let onset = false;
     if (breathFrame) {
@@ -276,9 +328,8 @@ export class BreathDetector {
       if (this.floor < p.minFloorDb) this.floor = p.minFloorDb;
     }
 
-    const target = this.breathing
-      ? Math.max(0, Math.min(1, (rise - p.minRiseDb - this.duck) / p.rangeDb + 0.08))
-      : 0;
+    const ref = Math.max(p.windRefDb, this.floor + p.windAboveFloorDb) + this.duck;
+    const target = this.breathing ? Math.max(0.08, Math.min(1, (ft.lowDb - ref) / p.rangeDb)) : 0;
     const tau = target > this.wind ? p.attackMs : p.releaseMs;
     const k = 1 - Math.exp(-dtMs / tau);
     this.wind += (target - this.wind) * k;
@@ -291,7 +342,8 @@ export class BreathDetector {
       floorDb: this.floor,
       state: this.breathing ? 'breath' : this.run > 0 ? 'candidate' : 'idle',
       breathFrame,
-      pass: { loud, low, noisy },
+      shapeSmooth: this.shapeS,
+      pass: { loud, low, noisy, shaped },
       breathing: this.breathing,
       wind: this.wind,
       onset,

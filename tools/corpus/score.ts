@@ -25,31 +25,37 @@ export interface Clip {
 }
 
 export function manifest(): Clip[] {
-  const lines = readFileSync(`${CORPUS}/meta/manifest.csv`, 'utf8').trim().split('\n');
-  const head = parseCsvLine(lines[0]);
-  return lines.slice(1).map((l) => {
-    const v = parseCsvLine(l);
-    return Object.fromEntries(head.map((h, i) => [h, v[i]])) as unknown as Clip;
-  });
+  const rows = parseCsv(readFileSync(`${CORPUS}/meta/manifest.csv`, 'utf8'));
+  const head = rows[0];
+  return rows.slice(1).filter((v) => v.length === head.length).map((v) => Object.fromEntries(head.map((h, i) => [h, v[i]])) as unknown as Clip);
 }
 
-function parseCsvLine(l: string): string[] {
-  const out: string[] = [];
+/** RFC 4180 CSV (quoted fields may hold commas, quotes and newlines; CRLF rows). */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let cur = '';
   let q = false;
-  for (let i = 0; i < l.length; i++) {
-    const c = l[i];
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
     if (q) {
-      if (c === '"' && l[i + 1] === '"') (cur += '"'), i++;
+      if (c === '"' && text[i + 1] === '"') (cur += '"'), i++;
       else if (c === '"') q = false;
       else cur += c;
     } else if (c === '"') q = true;
-    else if (c === ',') out.push(cur), (cur = '');
-    else cur += c;
+    else if (c === ',') row.push(cur), (cur = '');
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur);
+      rows.push(row);
+      row = [];
+      cur = '';
+    } else cur += c;
   }
-  out.push(cur);
-  return out;
+  if (cur || row.length) row.push(cur), rows.push(row);
+  return rows;
 }
+
 
 /** Pre-registered levels, dBFS of the event's active RMS. */
 export const LEVELS: Record<string, number[]> = {
